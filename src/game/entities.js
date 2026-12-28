@@ -14,170 +14,361 @@ const sharedSkin = new THREE.MeshStandardMaterial({
 const sharedEye = new THREE.MeshBasicMaterial({ color: 0x1d1814 });
 const sharedIvory = new THREE.MeshStandardMaterial({ color: 0xfaf5ea, roughness: 0.5 });
 
+// Helper: Sculpted Porcelain Head with front-aligned equirectangular face UV (+Z)
+function createPorcelainHead(radius, faceTex, scaleY = 0.96, scaleZ = 0.95) {
+  const g = new THREE.Group();
+  const mat = new THREE.MeshStandardMaterial({
+    map: faceTex || null,
+    color: faceTex ? 0xffffff : 0xfbe1c8,
+    roughness: 0.36,
+    metalness: 0.03,
+  });
+  // phiStart = -PI/2 aligns canvas center (u=0.5) dead-center on +Z with zero front seam
+  const head = new THREE.Mesh(new THREE.SphereGeometry(radius, 28, 20, -Math.PI / 2), mat);
+  head.scale.set(1, scaleY, scaleZ);
+  head.castShadow = true;
+  g.add(head);
+
+  // Subtle sculpted porcelain ears
+  const earMat = new THREE.MeshStandardMaterial({ color: 0xfadcc4, roughness: 0.42 });
+  for (const s of [-1, 1]) {
+    const ear = new THREE.Mesh(new THREE.SphereGeometry(radius * 0.19, 10, 8), earMat);
+    ear.scale.set(0.52, 0.85, 0.65);
+    ear.position.set(s * radius * 0.96, -radius * 0.05, -radius * 0.04);
+    g.add(ear);
+  }
+  return g;
+}
+
+// Helper: Sculpted Satin 3D Bow (two pinched loops + center knot + two ribbon tails)
+function createSculptedBow(colorHex, scale = 1) {
+  const bow = new THREE.Group();
+  const mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.45 });
+  for (const s of [-1, 1]) {
+    const loop = new THREE.Mesh(new THREE.SphereGeometry(0.14 * scale, 12, 10), mat);
+    loop.scale.set(1.25, 0.72, 0.46);
+    loop.position.set(s * 0.15 * scale, 0.03 * scale, 0);
+    loop.rotation.z = -s * 0.24;
+    bow.add(loop);
+
+    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.09 * scale, 0.28 * scale, 0.035 * scale), mat);
+    tail.position.set(s * 0.09 * scale, -0.15 * scale, -0.02 * scale);
+    tail.rotation.z = s * 0.22;
+    bow.add(tail);
+  }
+  const knot = new THREE.Mesh(new THREE.SphereGeometry(0.075 * scale, 10, 8), mat);
+  bow.add(knot);
+  return bow;
+}
+
 // ======================================================
-// ALICE — PLAYABLE 3D HEROINE WITH STAFF OF GROUNDING
+// ALICE — OPTION 1 STORYBOOK PORCELAIN 3D FIGURINE
 // ======================================================
-export function createAliceModel() {
+export function createAliceModel(textures = {}) {
   const root = new THREE.Group();
   const bodyPivot = new THREE.Group();
   root.add(bodyPivot);
 
   const dressMat = new THREE.MeshStandardMaterial({
-    color: 0x2a79b5,
-    roughness: 0.58,
+    map: textures.aliceDressTex || null,
+    color: textures.aliceDressTex ? 0xffffff : 0x2e7cb8,
+    roughness: 0.52,
+    side: THREE.DoubleSide,
   });
-  const apronMat = new THREE.MeshStandardMaterial({
-    color: 0xfdfaf2,
-    roughness: 0.6,
-  });
-  const hairMat = new THREE.MeshStandardMaterial({
-    color: 0xe8b954,
+  const bodiceMat = new THREE.MeshStandardMaterial({
+    color: 0x3380bd,
     roughness: 0.5,
   });
+  const apronMat = new THREE.MeshStandardMaterial({
+    map: textures.aliceApronTex || null,
+    color: 0xffffff,
+    roughness: 0.55,
+    side: THREE.DoubleSide,
+  });
+  const laceMat = new THREE.MeshStandardMaterial({
+    color: 0xfdf9ef,
+    roughness: 0.55,
+  });
+  const socksMat = new THREE.MeshStandardMaterial({
+    map: textures.aliceSocksTex || null,
+    color: 0xffffff,
+    roughness: 0.62,
+  });
+  const hairMat = new THREE.MeshStandardMaterial({
+    color: 0xecc15e,
+    roughness: 0.42,
+    metalness: 0.05,
+  });
   const shoeMat = new THREE.MeshStandardMaterial({
-    color: 0x26201c,
-    roughness: 0.45,
+    color: 0x1e1a18,
+    roughness: 0.26,
+    metalness: 0.15,
+  });
+  const ribbonMat = new THREE.MeshStandardMaterial({
+    color: 0x22385c,
+    roughness: 0.42,
+  });
+  const skinMat = new THREE.MeshStandardMaterial({
+    color: 0xfde2cc,
+    roughness: 0.4,
   });
 
-  // Legs
-  const leftLeg = new THREE.Group();
-  leftLeg.position.set(-0.18, 0.58, 0);
-  const legGeo = new THREE.CylinderGeometry(0.08, 0.07, 0.52, 8);
-  const lSock = new THREE.Mesh(legGeo, apronMat);
-  lSock.position.y = -0.24;
-  leftLeg.add(lSock);
-  const lShoe = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.12, 0.28), shoeMat);
-  lShoe.position.set(0, -0.52, 0.04);
-  leftLeg.add(lShoe);
-  bodyPivot.add(leftLeg);
+  // Legs — Iconic Blue-and-White Striped Stockings + Glossy Mary Jane Shoes
+  function makeAliceLeg(side) {
+    const leg = new THREE.Group();
+    leg.position.set(side * 0.17, 0.58, 0);
 
-  const rightLeg = new THREE.Group();
-  rightLeg.position.set(0.18, 0.58, 0);
-  const rSock = new THREE.Mesh(legGeo, apronMat);
-  rSock.position.y = -0.24;
-  rightLeg.add(rSock);
-  const rShoe = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.12, 0.28), shoeMat);
-  rShoe.position.set(0, -0.52, 0.04);
-  rightLeg.add(rShoe);
-  bodyPivot.add(rightLeg);
+    const calf = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.072, 0.48, 12), socksMat);
+    calf.position.y = -0.22;
+    calf.castShadow = true;
+    leg.add(calf);
 
-  // Bell-shaped Cerulean Skirt + Crisp White Apron
-  const skirt = new THREE.Mesh(new THREE.ConeGeometry(0.62, 1.05, 14), dressMat);
-  skirt.position.y = 0.96;
+    // Glossy Mary Jane shoe with rounded toe & brass buckle strap
+    const shoeBase = new THREE.Mesh(new THREE.SphereGeometry(0.115, 12, 10), shoeMat);
+    shoeBase.scale.set(0.92, 0.64, 1.38);
+    shoeBase.position.set(0, -0.49, 0.05);
+    shoeBase.castShadow = true;
+    leg.add(shoeBase);
+
+    const strap = new THREE.Mesh(new THREE.TorusGeometry(0.082, 0.016, 6, 12, Math.PI), shoeMat);
+    strap.position.set(0, -0.45, 0.03);
+    leg.add(strap);
+
+    const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.03, 0.03), sharedBrass);
+    buckle.position.set(side * 0.075, -0.45, 0.04);
+    leg.add(buckle);
+
+    return leg;
+  }
+
+  const leftLeg = makeAliceLeg(-1);
+  const rightLeg = makeAliceLeg(1);
+  bodyPivot.add(leftLeg, rightLeg);
+
+  // Sculpted LatheGeometry Victorian Bell-Skirt with Pleated Cerulean Satin & Lace Hem
+  const skirtPts = [
+    new THREE.Vector2(0.7, 0.0),
+    new THREE.Vector2(0.66, 0.16),
+    new THREE.Vector2(0.56, 0.42),
+    new THREE.Vector2(0.42, 0.72),
+    new THREE.Vector2(0.27, 0.96),
+  ];
+  const skirtGeo = new THREE.LatheGeometry(skirtPts, 24);
+  const skirt = new THREE.Mesh(skirtGeo, dressMat);
+  skirt.position.y = 0.42;
   skirt.castShadow = true;
   skirt.receiveShadow = true;
   bodyPivot.add(skirt);
 
-  const apron = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.28, 0.56, 0.88, 12, 1, false, -Math.PI * 0.42, Math.PI * 0.84),
-    apronMat
-  );
-  apron.position.set(0, 0.95, 0.06);
+  // Scalloped White Petticoat Frill peeking cleanly under the hem
+  const petticoat = new THREE.Mesh(new THREE.TorusGeometry(0.63, 0.055, 8, 24), laceMat);
+  petticoat.rotation.x = Math.PI / 2;
+  petticoat.position.y = 0.43;
+  bodyPivot.add(petticoat);
+
+  // Layered Scalloped White Lace Apron curved over front of skirt
+  const apronPts = [
+    new THREE.Vector2(0.67, 0.14),
+    new THREE.Vector2(0.59, 0.38),
+    new THREE.Vector2(0.45, 0.68),
+    new THREE.Vector2(0.29, 0.94),
+  ];
+  const apronGeo = new THREE.LatheGeometry(apronPts, 18, -Math.PI * 0.36, Math.PI * 0.72);
+  const apron = new THREE.Mesh(apronGeo, apronMat);
+  apron.position.set(0, 0.43, 0.03);
   bodyPivot.add(apron);
 
-  // Upper Bodice
-  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.3, 0.54, 10), dressMat);
-  torso.position.y = 1.48;
+  // Fitted Bodice + White Lace Apron Bib + Peter Pan Collar
+  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 0.48, 14), bodiceMat);
+  torso.position.y = 1.46;
   torso.castShadow = true;
   bodyPivot.add(torso);
 
-  // Back apron bow
-  const bow = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.22, 0.16), apronMat);
-  bow.position.set(0, 1.32, -0.34);
-  bodyPivot.add(bow);
+  const bib = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.36, 0.14), laceMat);
+  bib.position.set(0, 1.48, 0.18);
+  bodyPivot.add(bib);
 
-  // Head & Golden Hair
-  const headGroup = new THREE.Group();
-  headGroup.position.set(0, 2.02, 0);
-  bodyPivot.add(headGroup);
+  // Waistband + Large Sculpted 3D Back Apron Bow (iconic view from behind!)
+  const waistSash = new THREE.Mesh(new THREE.TorusGeometry(0.275, 0.048, 8, 20), laceMat);
+  waistSash.rotation.x = Math.PI / 2;
+  waistSash.position.y = 1.32;
+  bodyPivot.add(waistSash);
 
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.34, 16, 14), sharedSkin);
-  head.castShadow = true;
-  headGroup.add(head);
+  const backBow = createSculptedBow(0xfdf9ef, 1.25);
+  backBow.position.set(0, 1.32, -0.34);
+  backBow.rotation.y = Math.PI;
+  bodyPivot.add(backBow);
 
-  // Eyes & Rosy Cheeks
-  for (const side of [-1, 1]) {
-    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), sharedEye);
-    eye.position.set(side * 0.12, 0.03, 0.3);
-    headGroup.add(eye);
-    const cheek = new THREE.Mesh(
-      new THREE.SphereGeometry(0.055, 8, 8),
-      new THREE.MeshBasicMaterial({ color: 0xf2a39e })
-    );
-    cheek.scale.set(1, 0.6, 0.5);
-    cheek.position.set(side * 0.19, -0.05, 0.27);
-    headGroup.add(cheek);
+  // Delicate Lace Collar & Porcelain Neck
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.11, 0.18, 12), skinMat);
+  neck.position.y = 1.74;
+  bodyPivot.add(neck);
+
+  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.045, 8, 18), laceMat);
+  collar.rotation.x = Math.PI / 2;
+  collar.position.y = 1.69;
+  bodyPivot.add(collar);
+
+  // Lace Ruffled Shoulder Frills
+  for (const s of [-1, 1]) {
+    const frill = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.035, 6, 12), laceMat);
+    frill.position.set(s * 0.25, 1.65, 0.02);
+    frill.rotation.y = Math.PI / 2;
+    bodyPivot.add(frill);
   }
 
-  // Hair cap + flowing back hair + signature Alice ribbon headband!
-  const hairCap = new THREE.Mesh(
-    new THREE.SphereGeometry(0.37, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.62),
+  // Sculpted 3.5-Head Storybook Porcelain Head & Layered Golden Hair
+  const headGroup = new THREE.Group();
+  headGroup.position.set(0, 2.1, 0);
+  bodyPivot.add(headGroup);
+
+  const head = createPorcelainHead(0.41, textures.faceAlice, 0.96, 0.95);
+  headGroup.add(head);
+
+  // Sculpted Golden Hair Crown (tilted cleanly back off forehead!) + High Swept Parted Bangs
+  const hairCrown = new THREE.Mesh(
+    new THREE.SphereGeometry(0.445, 22, 16, 0, Math.PI * 2, 0, Math.PI * 0.48),
     hairMat
   );
-  hairCap.rotation.x = -0.18;
-  hairCap.position.y = 0.04;
-  headGroup.add(hairCap);
+  hairCrown.rotation.x = -0.46;
+  hairCrown.position.set(0, 0.06, -0.05);
+  hairCrown.castShadow = true;
+  headGroup.add(hairCrown);
 
-  const hairBack = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.62, 0.22), hairMat);
-  hairBack.position.set(0, -0.16, -0.24);
-  hairBack.castShadow = true;
-  headGroup.add(hairBack);
+  // Soft curved side-parted bangs framing upper forehead & temples cleanly above her sapphire eyes
+  for (const s of [-1, 1]) {
+    const bang = new THREE.Mesh(new THREE.CapsuleGeometry(0.088, 0.22, 6, 10), hairMat);
+    bang.position.set(s * 0.25, 0.28, 0.23);
+    bang.rotation.z = s * 0.85;
+    bang.rotation.x = 0.2;
+    headGroup.add(bang);
 
+    const sideLock = new THREE.Mesh(new THREE.CapsuleGeometry(0.115, 0.42, 6, 10), hairMat);
+    sideLock.position.set(s * 0.39, -0.12, 0.02);
+    sideLock.rotation.z = -s * 0.16;
+    sideLock.castShadow = true;
+    headGroup.add(sideLock);
+  }
+
+  // Signature Navy-Blue Satin Headband & Sculpted Top Bow!
   const headband = new THREE.Mesh(
-    new THREE.TorusGeometry(0.35, 0.045, 8, 18, Math.PI),
-    new THREE.MeshStandardMaterial({ color: 0x1e2b38, roughness: 0.4 })
+    new THREE.TorusGeometry(0.43, 0.042, 8, 22, Math.PI),
+    ribbonMat
   );
-  headband.position.set(0, 0.08, 0.02);
+  headband.position.set(0, 0.09, 0.03);
+  headband.rotation.x = -0.18;
   headGroup.add(headband);
 
-  // Left Arm
+  const topBow = createSculptedBow(0x22385c, 0.95);
+  topBow.position.set(0, 0.52, 0.05);
+  headGroup.add(topBow);
+
+  // Articulated Flowing Wavy Golden Back-Hair Locks (sways gently when running!)
+  const hairBack = new THREE.Group();
+  hairBack.position.set(0, 0.04, -0.24);
+  const lockSpecs = [
+    [-0.31, -0.34, 0.04, 0.12, 0.5, -0.18],
+    [-0.17, -0.38, -0.04, 0.135, 0.58, -0.08],
+    [0.0, -0.4, -0.07, 0.145, 0.62, 0.0],
+    [0.17, -0.38, -0.04, 0.135, 0.58, 0.08],
+    [0.31, -0.34, 0.04, 0.12, 0.5, 0.18],
+  ];
+  for (const [lx, ly, lz, lr, lh, rz] of lockSpecs) {
+    const lock = new THREE.Mesh(new THREE.CapsuleGeometry(lr, lh, 6, 10), hairMat);
+    lock.position.set(lx, ly, lz);
+    lock.rotation.z = rz;
+    lock.castShadow = true;
+    hairBack.add(lock);
+    // Soft curled tip bob
+    const curl = new THREE.Mesh(new THREE.SphereGeometry(lr * 1.08, 10, 8), hairMat);
+    curl.position.set(lx * 1.08, ly - lh * 0.45, lz - 0.03);
+    hairBack.add(curl);
+  }
+  headGroup.add(hairBack);
+
+  // Left Arm (Puffed Cerulean Mutton Sleeve + Lace Cuff + Porcelain Hand)
   const leftArm = new THREE.Group();
-  leftArm.position.set(-0.36, 1.62, 0);
-  const sleeveL = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 10), dressMat);
-  leftArm.add(sleeveL);
-  const armL = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.055, 0.45, 8), sharedSkin);
-  armL.position.y = -0.24;
+  leftArm.position.set(-0.34, 1.58, 0);
+  const puffL = new THREE.Mesh(new THREE.SphereGeometry(0.165, 12, 10), bodiceMat);
+  puffL.castShadow = true;
+  leftArm.add(puffL);
+  const cuffL = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.03, 6, 12), laceMat);
+  cuffL.rotation.x = Math.PI / 2;
+  cuffL.position.y = -0.14;
+  leftArm.add(cuffL);
+  const armL = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.05, 0.36, 10), skinMat);
+  armL.position.y = -0.3;
   leftArm.add(armL);
+  const handL = new THREE.Mesh(new THREE.SphereGeometry(0.068, 10, 8), skinMat);
+  handL.position.y = -0.49;
+  leftArm.add(handL);
   bodyPivot.add(leftArm);
 
-  // Right Arm holding the Staff of Grounding!
+  // Right Arm holding Ornate Antique Brass Attention-Prism Staff!
   const rightArm = new THREE.Group();
-  rightArm.position.set(0.36, 1.62, 0);
-  const sleeveR = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 10), dressMat);
-  rightArm.add(sleeveR);
-  const armR = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.055, 0.45, 8), sharedSkin);
-  armR.position.y = -0.24;
+  rightArm.position.set(0.34, 1.58, 0);
+  const puffR = new THREE.Mesh(new THREE.SphereGeometry(0.165, 12, 10), bodiceMat);
+  puffR.castShadow = true;
+  rightArm.add(puffR);
+  const cuffR = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.03, 6, 12), laceMat);
+  cuffR.rotation.x = Math.PI / 2;
+  cuffR.position.y = -0.14;
+  rightArm.add(cuffR);
+  const armR = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.05, 0.36, 10), skinMat);
+  armR.position.y = -0.3;
   rightArm.add(armR);
+  const handR = new THREE.Mesh(new THREE.SphereGeometry(0.068, 10, 8), skinMat);
+  handR.position.y = -0.49;
+  rightArm.add(handR);
 
   const staffGroup = new THREE.Group();
-  staffGroup.position.set(0.06, -0.44, 0.16);
-  staffGroup.rotation.x = Math.PI * 0.18;
+  staffGroup.position.set(0.14, -0.48, 0.18);
+  staffGroup.rotation.x = Math.PI * 0.14;
+  staffGroup.rotation.z = -0.18;
 
-  const staffShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.035, 1.75, 8), sharedBrass);
-  staffShaft.position.y = 0.25;
+  const staffShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.032, 1.85, 10), sharedBrass);
+  staffShaft.position.y = 0.28;
   staffShaft.castShadow = true;
   staffGroup.add(staffShaft);
 
-  const staffRing = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.035, 8, 18), sharedBrass);
-  staffRing.position.y = 1.24;
+  // Ornate Brass Crowned Cradle at Staff Head
+  const staffCollar = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.032, 8, 14), sharedBrass);
+  staffCollar.rotation.x = Math.PI / 2;
+  staffCollar.position.y = 1.08;
+  staffGroup.add(staffCollar);
+
+  const staffRing = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.036, 8, 22), sharedBrass);
+  staffRing.position.y = 1.35;
   staffGroup.add(staffRing);
+
+  for (const s of [-1, 1]) {
+    const prong = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.22, 6), sharedBrass);
+    prong.position.set(s * 0.23, 1.24, 0);
+    prong.rotation.z = -s * 0.55;
+    staffGroup.add(prong);
+  }
 
   const prismMat = new THREE.MeshStandardMaterial({
     color: 0xf4c353,
     emissive: 0xd49124,
-    emissiveIntensity: 0.75,
-    roughness: 0.15,
+    emissiveIntensity: 0.78,
+    roughness: 0.14,
   });
-  const staffPrism = new THREE.Mesh(new THREE.OctahedronGeometry(0.16, 0), prismMat);
-  staffPrism.position.y = 1.24;
+  const staffPrism = new THREE.Mesh(new THREE.OctahedronGeometry(0.19, 0), prismMat);
+  staffPrism.scale.set(0.85, 1.35, 0.85);
+  staffPrism.position.y = 1.35;
   staffGroup.add(staffPrism);
+
+  const pommelGem = new THREE.Mesh(new THREE.OctahedronGeometry(0.08, 0), prismMat);
+  pommelGem.position.y = -0.68;
+  staffGroup.add(pommelGem);
 
   rightArm.add(staffGroup);
   bodyPivot.add(rightArm);
 
   // Subtle Grounding Shield Bubble (shown when RAG Recall active!)
   const shieldMesh = new THREE.Mesh(
-    new THREE.SphereGeometry(1.35, 18, 14),
+    new THREE.SphereGeometry(1.45, 18, 14),
     new THREE.MeshBasicMaterial({
       color: 0x52c79a,
       transparent: true,
@@ -185,7 +376,7 @@ export function createAliceModel() {
       wireframe: false,
     })
   );
-  shieldMesh.position.y = 1.25;
+  shieldMesh.position.y = 1.3;
   shieldMesh.visible = false;
   root.add(shieldMesh);
 
@@ -204,7 +395,7 @@ export function createAliceModel() {
     },
     animate(t, dt, moveSpeed, grounded) {
       staffPrism.rotation.y = t * 3.0;
-      staffPrism.rotation.x = t * 1.8;
+      staffPrism.rotation.x = t * 1.4;
 
       if (swingTimer > 0) {
         swingTimer = Math.max(0, swingTimer - dt);
@@ -213,27 +404,33 @@ export function createAliceModel() {
       const running = moveSpeed > 0.35 && grounded;
       if (running) {
         const phase = t * 11.5;
-        leftLeg.rotation.x = Math.sin(phase) * 0.65;
-        rightLeg.rotation.x = -Math.sin(phase) * 0.65;
-        leftArm.rotation.x = -Math.sin(phase) * 0.55;
+        leftLeg.rotation.x = Math.sin(phase) * 0.62;
+        rightLeg.rotation.x = -Math.sin(phase) * 0.62;
+        leftArm.rotation.x = -Math.sin(phase) * 0.52;
         rightArm.rotation.x =
-          swingTimer > 0 ? -1.45 * (swingTimer / 0.24) : Math.sin(phase) * 0.45 - 0.25;
+          swingTimer > 0 ? -1.45 * (swingTimer / 0.24) : Math.sin(phase) * 0.42 - 0.22;
         bodyPivot.position.y = Math.abs(Math.sin(phase)) * 0.1;
-        hairBack.rotation.x = 0.16 + Math.abs(Math.sin(phase)) * 0.12;
+        skirt.rotation.z = Math.sin(phase) * 0.045;
+        hairBack.rotation.x = 0.2 + Math.abs(Math.sin(phase)) * 0.16;
+        headGroup.rotation.z = Math.sin(phase) * 0.03;
       } else if (!grounded) {
-        leftLeg.rotation.x = 0.32;
-        rightLeg.rotation.x = -0.25;
-        leftArm.rotation.x = -0.65;
-        rightArm.rotation.x = swingTimer > 0 ? -1.5 : -0.65;
+        leftLeg.rotation.x = 0.34;
+        rightLeg.rotation.x = -0.26;
+        leftArm.rotation.x = -0.68;
+        rightArm.rotation.x = swingTimer > 0 ? -1.5 : -0.62;
         bodyPivot.position.y = 0;
+        skirt.rotation.z = 0;
+        hairBack.rotation.x = 0.38;
       } else {
         leftLeg.rotation.x *= 0.85;
         rightLeg.rotation.x *= 0.85;
         leftArm.rotation.x *= 0.85;
         rightArm.rotation.x =
-          swingTimer > 0 ? -1.45 * (swingTimer / 0.24) : -0.18 + Math.sin(t * 2.2) * 0.06;
+          swingTimer > 0 ? -1.45 * (swingTimer / 0.24) : -0.16 + Math.sin(t * 2.2) * 0.05;
         bodyPivot.position.y = Math.sin(t * 2.5) * 0.03;
-        hairBack.rotation.x = 0.06;
+        skirt.rotation.z *= 0.85;
+        hairBack.rotation.x = 0.06 + Math.sin(t * 2.1) * 0.03;
+        headGroup.rotation.z = Math.sin(t * 1.4) * 0.025;
       }
     },
   };
@@ -258,7 +455,7 @@ function addQuestBeacon(group, height = 3.6) {
 // ======================================================
 // ALL 6 WONDERLAND NPCs
 // ======================================================
-export function buildAllNPCs(scene, getTerrainHeight) {
+export function buildAllNPCs(scene, getTerrainHeight, textures = {}) {
   const npcs = [];
 
   // 1. THE WHITE RABBIT (Prompt Meadow Hub)
@@ -328,7 +525,7 @@ export function buildAllNPCs(scene, getTerrainHeight) {
     });
   }
 
-  // 2. THE MAD HATTER (East Tea Garden)
+  // 2. THE MAD HATTER — OPTION 1 STORYBOOK PORCELAIN FIGURINE (East Tea Garden)
   {
     const x = 55.2;
     const z = 5.4;
@@ -336,38 +533,163 @@ export function buildAllNPCs(scene, getTerrainHeight) {
     const g = new THREE.Group();
     g.position.set(x, y, z);
 
-    const coatMat = new THREE.MeshStandardMaterial({ color: 0xc2542d, roughness: 0.62 });
-    const hatMat = new THREE.MeshStandardMaterial({ color: 0x286961, roughness: 0.58 });
+    const coatMat = new THREE.MeshStandardMaterial({
+      map: textures.hatterCoatTex || null,
+      color: textures.hatterCoatTex ? 0xffffff : 0x8c4b2b,
+      roughness: 0.65,
+    });
+    const vestMat = new THREE.MeshStandardMaterial({ color: 0xba8e45, roughness: 0.62 });
+    const trouserMat = new THREE.MeshStandardMaterial({ color: 0x453429, roughness: 0.72 });
+    const bootMat = new THREE.MeshStandardMaterial({ color: 0x5c3620, roughness: 0.45 });
+    const hatMat = new THREE.MeshStandardMaterial({
+      map: textures.hatterHatTex || null,
+      color: textures.hatterHatTex ? 0xffffff : 0x2f6d63,
+      roughness: 0.58,
+      side: THREE.DoubleSide,
+    });
+    const gingerHairMat = new THREE.MeshStandardMaterial({ color: 0xc25424, roughness: 0.55 });
+    const leatherBandMat = new THREE.MeshStandardMaterial({ color: 0x52311e, roughness: 0.55 });
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0xf7d6ba, roughness: 0.42 });
 
-    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.5, 1.15, 10), coatMat);
-    body.position.y = 0.8;
-    body.castShadow = true;
-    g.add(body);
+    // Chunky Striped Trousers & Leather Boots
+    for (const s of [-1, 1]) {
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.095, 0.54, 10), trouserMat);
+      leg.position.set(s * 0.18, 0.38, 0);
+      leg.castShadow = true;
+      g.add(leg);
 
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.36, 14, 12), sharedSkin);
-    head.position.y = 1.68;
-    head.castShadow = true;
-    g.add(head);
+      const boot = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 10), bootMat);
+      boot.scale.set(0.95, 0.68, 1.45);
+      boot.position.set(s * 0.18, 0.1, 0.06);
+      boot.castShadow = true;
+      g.add(boot);
+    }
 
-    // Oversized Crooked Top Hat!
+    // Patched Russet Tailcoat + Ochre Waistcoat Front & Brass Chain
+    const coatPts = [
+      new THREE.Vector2(0.5, 0.0),
+      new THREE.Vector2(0.42, 0.34),
+      new THREE.Vector2(0.32, 0.68),
+      new THREE.Vector2(0.35, 0.96),
+    ];
+    const coat = new THREE.Mesh(new THREE.LatheGeometry(coatPts, 18), coatMat);
+    coat.position.y = 0.54;
+    coat.castShadow = true;
+    g.add(coat);
+
+    const vest = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.32, 0.64, 12, 1, false, -0.7, 1.4), vestMat);
+    vest.position.set(0, 1.06, 0.08);
+    g.add(vest);
+
+    // Sculpted Oversized Verdigris Bow Tie!
+    const bowTie = createSculptedBow(0x2b756b, 1.25);
+    bowTie.position.set(0, 1.46, 0.32);
+    g.add(bowTie);
+
+    // Expressive Arms (Left hand casually resting, Right hand raised tipping hat brim!)
+    const leftArm = new THREE.Group();
+    leftArm.position.set(-0.4, 1.36, 0);
+    const lSleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.085, 0.55, 10), coatMat);
+    lSleeve.position.y = -0.24;
+    lSleeve.rotation.z = -0.2;
+    leftArm.add(lSleeve);
+    const lHand = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 8), skinMat);
+    lHand.position.set(-0.08, -0.52, 0.05);
+    leftArm.add(lHand);
+    g.add(leftArm);
+
+    const rightArm = new THREE.Group();
+    rightArm.position.set(0.4, 1.36, 0);
+    const rSleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.085, 0.56, 10), coatMat);
+    rSleeve.position.set(0.18, 0.16, 0.1);
+    rSleeve.rotation.z = 2.35;
+    rightArm.add(rSleeve);
+    const rHand = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), skinMat);
+    rHand.position.set(0.32, 0.44, 0.18);
+    rightArm.add(rHand);
+    g.add(rightArm);
+
+    // Sculpted 3.5-Head Porcelain Head + Wild Curly Ginger Side Tufts!
+    const headGroup = new THREE.Group();
+    headGroup.position.set(0, 1.9, 0);
+    g.add(headGroup);
+
+    const head = createPorcelainHead(0.42, textures.faceHatter, 0.96, 0.95);
+    headGroup.add(head);
+
+    for (const s of [-1, 1]) {
+      for (let c = 0; c < 3; c++) {
+        const curl = new THREE.Mesh(new THREE.SphereGeometry(0.13 + (c % 2) * 0.03, 10, 8), gingerHairMat);
+        curl.scale.set(1.25, 0.85, 0.95);
+        curl.position.set(s * (0.43 + c * 0.04), 0.06 - c * 0.12, -0.06 - c * 0.04);
+        curl.castShadow = true;
+        headGroup.add(curl);
+      }
+    }
+
+    // Iconic Oversized Stitched Verdigris Top Hat with Brass Temperature Gauge & Spinning Gears!
     const hatGroup = new THREE.Group();
-    hatGroup.position.set(0, 1.98, 0);
-    hatGroup.rotation.z = -0.1;
-    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.78, 0.1, 16), hatMat);
+    hatGroup.position.set(0, 0.28, 0);
+    hatGroup.rotation.z = -0.09;
+    headGroup.add(hatGroup);
+
+    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.78, 0.82, 0.09, 22), hatMat);
+    brim.castShadow = true;
     hatGroup.add(brim);
-    const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.44, 1.15, 14), hatMat);
-    crown.position.y = 0.6;
+
+    const crownPts = [
+      new THREE.Vector2(0.45, 0.0),
+      new THREE.Vector2(0.47, 0.35),
+      new THREE.Vector2(0.56, 0.78),
+      new THREE.Vector2(0.66, 1.15),
+      new THREE.Vector2(0.62, 1.2),
+      new THREE.Vector2(0.0, 1.2),
+    ];
+    const crown = new THREE.Mesh(new THREE.LatheGeometry(crownPts, 20), hatMat);
     crown.castShadow = true;
     hatGroup.add(crown);
-    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.49, 0.47, 0.22, 14), sharedBrass);
+
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.475, 0.24, 20), leatherBandMat);
     band.position.y = 0.18;
     hatGroup.add(band);
-    const tag = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.26, 0.05), sharedIvory);
-    tag.position.set(0.38, 0.45, 0.42);
-    hatGroup.add(tag);
-    g.add(hatGroup);
 
-    const beacon = addQuestBeacon(g, 3.8);
+    // Brass Temperature Dial Gauge on Hat Band
+    const gauge = new THREE.Group();
+    gauge.position.set(-0.24, 0.26, 0.47);
+    gauge.rotation.y = -0.35;
+    const gBezel = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.09, 16), sharedBrass);
+    gBezel.rotation.x = Math.PI / 2;
+    gauge.add(gBezel);
+    const gFace = new THREE.Mesh(new THREE.CircleGeometry(0.135, 16), sharedIvory);
+    gFace.position.z = 0.05;
+    gauge.add(gFace);
+    const gNeedle = new THREE.Mesh(
+      new THREE.BoxGeometry(0.025, 0.11, 0.02),
+      new THREE.MeshBasicMaterial({ color: 0xb72b28 })
+    );
+    gNeedle.position.set(0.02, 0.03, 0.06);
+    gNeedle.rotation.z = -0.5;
+    gauge.add(gNeedle);
+    hatGroup.add(gauge);
+
+    // Spinning Tiny Brass Gears on Hat Band
+    const gear1 = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.035, 6, 8), sharedBrass);
+    gear1.position.set(0.12, 0.2, 0.48);
+    const gear2 = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.028, 6, 7), sharedBrass);
+    gear2.position.set(0.24, 0.34, 0.46);
+    hatGroup.add(gear1, gear2);
+
+    // Playing-Card Tag tucked neatly in hat band
+    const cardTag = new THREE.Mesh(
+      new THREE.BoxGeometry(0.28, 0.38, 0.035),
+      new THREE.MeshStandardMaterial({ map: textures.cardSpade || null, color: 0xffffff, roughness: 0.45 })
+    );
+    cardTag.position.set(0.42, 0.46, 0.34);
+    cardTag.rotation.y = 0.5;
+    cardTag.rotation.z = -0.22;
+    hatGroup.add(cardTag);
+
+    const beacon = addQuestBeacon(g, 4.15);
     scene.add(g);
 
     npcs.push({
@@ -381,10 +703,13 @@ export function buildAllNPCs(scene, getTerrainHeight) {
       mesh: g,
       beacon,
       update(t) {
-        hatGroup.rotation.z = -0.1 + Math.sin(t * 3.1) * 0.09;
-        g.rotation.y = Math.sin(t * 0.9) * 0.35 - 1.2;
+        hatGroup.rotation.z = -0.09 + Math.sin(t * 2.8) * 0.06;
+        gear1.rotation.z = t * 2.4;
+        gear2.rotation.z = -t * 3.4;
+        rightArm.rotation.x = Math.sin(t * 2.4) * 0.12;
+        g.rotation.y = Math.sin(t * 0.85) * 0.3 - 1.25;
         beacon.rotation.y = t * 2.2;
-        beacon.position.y = 3.8 + Math.sin(t * 2.8) * 0.16;
+        beacon.position.y = 4.15 + Math.sin(t * 2.8) * 0.16;
       },
     });
   }
@@ -517,47 +842,139 @@ export function buildAllNPCs(scene, getTerrainHeight) {
     });
   }
 
-  // 5. TWEEDLE-ENCODE & TWEEDLE-DECODE (West Context Canyon Gate)
+  // 5. TWEEDLE-ENCODE & TWEEDLE-DECODE — OPTION 1 PORCELAIN TWINS (West Context Canyon Gate)
   {
     const x = -29.8;
     const z = 4.2;
     const y = getTerrainHeight(x, z);
     const g = new THREE.Group();
     g.position.set(x, y, z);
+    g.rotation.y = Math.PI / 2; // Face East (+X) warmly toward Alice arriving from Prompt Meadow
 
-    const twinColors = [0x266ea6, 0xc98829];
+    const tunicMat = new THREE.MeshStandardMaterial({
+      map: textures.tweedleStripeTex || null,
+      color: 0xffffff,
+      roughness: 0.58,
+    });
+    const breechesMat = new THREE.MeshStandardMaterial({
+      map: textures.tweedleBreechesTex || null,
+      color: 0xffffff,
+      roughness: 0.65,
+    });
+    const hairMat = new THREE.MeshStandardMaterial({ color: 0x7a4222, roughness: 0.55 });
+    const shoeMat = new THREE.MeshStandardMaterial({ color: 0x4f321e, roughness: 0.45 });
+    const collarMat = new THREE.MeshStandardMaterial({ color: 0xf7efe0, roughness: 0.58 });
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0xfde0c8, roughness: 0.42 });
+
+    const capColors = [0x3574a6, 0xd49d35];
     const twins = [];
+
     for (let i = 0; i < 2; i++) {
       const tg = new THREE.Group();
-      tg.position.set(0, 0, i === 0 ? -0.9 : 0.9);
-      const belly = new THREE.Mesh(
-        new THREE.SphereGeometry(0.62, 14, 12),
-        new THREE.MeshStandardMaterial({ color: twinColors[i], roughness: 0.55 })
-      );
-      belly.position.y = 0.72;
+      tg.position.set(i === 0 ? -0.68 : 0.68, 0, 0);
+
+      // Little boots & striped puffy pantaloons
+      for (const s of [-1, 1]) {
+        const puffLeg = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10), breechesMat);
+        puffLeg.scale.set(0.95, 1.15, 0.95);
+        puffLeg.position.set(s * 0.2, 0.42, 0);
+        puffLeg.castShadow = true;
+        tg.add(puffLeg);
+
+        const shoe = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), shoeMat);
+        shoe.scale.set(0.95, 0.65, 1.35);
+        shoe.position.set(s * 0.2, 0.1, 0.05);
+        tg.add(shoe);
+      }
+
+      // Plump Striped Knit Tunic
+      const belly = new THREE.Mesh(new THREE.SphereGeometry(0.54, 18, 14), tunicMat);
+      belly.scale.set(1.04, 0.94, 0.96);
+      belly.position.y = 0.88;
       belly.castShadow = true;
       tg.add(belly);
 
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.35, 12, 10), sharedSkin);
-      head.position.y = 1.52;
+      // Sculpted Pleated Victorian Neck Ruff
+      for (let p = 0; p < 12; p++) {
+        const a = (p / 12) * Math.PI * 2;
+        const pleat = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), collarMat);
+        pleat.scale.set(1.25, 0.48, 0.85);
+        pleat.position.set(Math.cos(a) * 0.34, 1.32, Math.sin(a) * 0.34);
+        tg.add(pleat);
+      }
+
+      // Plump Arms + Signature Props (Brass Key for Encode, Punch-Card Tablet for Decode!)
+      for (const s of [-1, 1]) {
+        const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.26, 6, 8), tunicMat);
+        arm.position.set(s * 0.52, 0.95, 0.12);
+        arm.rotation.z = s * 0.48;
+        arm.rotation.x = -0.35;
+        tg.add(arm);
+
+        const hand = new THREE.Mesh(new THREE.SphereGeometry(0.095, 10, 8), skinMat);
+        hand.position.set(s * 0.56, 0.84, 0.34);
+        tg.add(hand);
+      }
+
+      if (i === 0) {
+        // Tweedle-Encode holds a Brass Key!
+        const keyGroup = new THREE.Group();
+        keyGroup.position.set(-0.34, 0.85, 0.52);
+        const keyBow = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.028, 6, 12), sharedBrass);
+        keyBow.position.y = 0.14;
+        keyGroup.add(keyBow);
+        const keyShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.32, 8), sharedBrass);
+        keyGroup.add(keyShaft);
+        const keyBit = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.07, 0.03), sharedBrass);
+        keyBit.position.set(0.05, -0.11, 0);
+        keyGroup.add(keyBit);
+        tg.add(keyGroup);
+      } else {
+        // Tweedle-Decode holds a Punch-Card Value Tablet!
+        const card = new THREE.Mesh(
+          new THREE.BoxGeometry(0.26, 0.34, 0.045),
+          new THREE.MeshStandardMaterial({ color: 0xd9b98b, roughness: 0.65 })
+        );
+        card.position.set(0.28, 0.86, 0.52);
+        card.rotation.z = -0.14;
+        tg.add(card);
+      }
+
+      // Rosy-Cheeked Porcelain Head + Curly Chestnut Hair Tufts
+      const head = createPorcelainHead(0.39, textures.faceTweedle, 0.95, 0.95);
+      head.position.y = 1.66;
       tg.add(head);
 
+      for (let c = 0; c < 7; c++) {
+        const ang = (c / 6) * Math.PI * 1.4 - Math.PI * 0.7;
+        const curl = new THREE.Mesh(new THREE.SphereGeometry(0.125, 10, 8), hairMat);
+        curl.position.set(Math.sin(ang) * 0.33, 1.84 + Math.cos(ang * 2) * 0.04, Math.cos(ang) * 0.24 + 0.08);
+        tg.add(curl);
+      }
+
+      // Striped Beanie Cap + Spinning Twin-Blade Brass Propeller!
       const cap = new THREE.Mesh(
-        new THREE.SphereGeometry(0.36, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.5),
-        new THREE.MeshStandardMaterial({ color: twinColors[i], roughness: 0.5 })
+        new THREE.SphereGeometry(0.35, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.45),
+        new THREE.MeshStandardMaterial({ color: capColors[i], roughness: 0.48 })
       );
-      cap.position.y = 1.62;
+      cap.position.y = 1.78;
       tg.add(cap);
 
-      const prop = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.05, 0.09), sharedBrass);
-      prop.position.y = 2.02;
+      const propHub = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 0.14, 8), sharedBrass);
+      propHub.position.y = 2.16;
+      tg.add(propHub);
+
+      const prop = new THREE.Group();
+      prop.position.y = 2.23;
+      const blade = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.035, 0.1), sharedBrass);
+      prop.add(blade);
       tg.add(prop);
 
       g.add(tg);
       twins.push({ tg, prop });
     }
 
-    const beacon = addQuestBeacon(g, 3.0);
+    const beacon = addQuestBeacon(g, 3.15);
     scene.add(g);
 
     npcs.push({
@@ -567,20 +984,20 @@ export function buildAllNPCs(scene, getTerrainHeight) {
       x,
       y,
       z,
-      radius: 4.4,
+      radius: 4.5,
       mesh: g,
       beacon,
       update(t) {
-        twins[0].tg.position.y = Math.abs(Math.sin(t * 3.0)) * 0.14;
-        twins[1].tg.position.y = Math.abs(Math.sin(t * 3.0 + Math.PI / 2)) * 0.14;
-        twins[0].prop.rotation.y = t * 7;
-        twins[1].prop.rotation.y = -t * 7;
+        twins[0].tg.position.y = Math.abs(Math.sin(t * 3.0)) * 0.12;
+        twins[1].tg.position.y = Math.abs(Math.sin(t * 3.0 + Math.PI / 2)) * 0.12;
+        twins[0].prop.rotation.y = t * 7.5;
+        twins[1].prop.rotation.y = -t * 7.5;
         beacon.rotation.y = t * 2;
       },
     });
   }
 
-  // 6. HER MAJESTY, THE QUEEN OF WEIGHTS (North Crimson Colosseum — also Boss!)
+  // 6. HER MAJESTY, THE QUEEN OF WEIGHTS — OPTION 1 IMPERIAL PORCELAIN EMPRESS (Boss!)
   {
     const x = 0;
     const z = -76;
@@ -589,64 +1006,187 @@ export function buildAllNPCs(scene, getTerrainHeight) {
     g.position.set(x, y, z);
 
     const gownMat = new THREE.MeshStandardMaterial({
-      color: 0xa82321,
-      roughness: 0.42,
-      metalness: 0.12,
+      map: textures.queenBrocadeTex || null,
+      color: 0xffffff,
+      roughness: 0.44,
+      metalness: 0.1,
+      side: THREE.DoubleSide,
     });
-    const gown = new THREE.Mesh(new THREE.ConeGeometry(1.45, 2.75, 16), gownMat);
-    gown.position.y = 1.38;
+    const velvetMat = new THREE.MeshStandardMaterial({
+      color: 0x991c1e,
+      roughness: 0.48,
+      metalness: 0.08,
+    });
+    const darkHairMat = new THREE.MeshStandardMaterial({ color: 0x3b241c, roughness: 0.42 });
+    const ruffMat = new THREE.MeshStandardMaterial({ color: 0xfbf4e6, roughness: 0.55 });
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0xfbf0e6, roughness: 0.36 });
+
+    // Sweeping Sculpted Crimson-and-Gold Brocade Hoop Gown (with Weight Scales!)
+    const gownPts = [
+      new THREE.Vector2(1.52, 0.0),
+      new THREE.Vector2(1.48, 0.3),
+      new THREE.Vector2(1.36, 0.95),
+      new THREE.Vector2(1.12, 1.7),
+      new THREE.Vector2(0.78, 2.22),
+      new THREE.Vector2(0.48, 2.48),
+    ];
+    const gown = new THREE.Mesh(new THREE.LatheGeometry(gownPts, 28), gownMat);
     gown.castShadow = true;
+    gown.receiveShadow = true;
     g.add(gown);
 
-    const bodice = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.72, 1.15, 12), gownMat);
-    bodice.position.y = 2.85;
+    // Gilded Overskirt Split Trim Framing Front
+    for (const s of [-1, 1]) {
+      const trim = new THREE.Mesh(new THREE.TorusGeometry(1.18, 0.055, 8, 20, Math.PI * 0.45), sharedBrass);
+      trim.position.set(s * 0.35, 1.25, 0.58);
+      trim.rotation.y = s * 0.48;
+      trim.rotation.z = s * 0.35;
+      g.add(trim);
+    }
+
+    // Fitted Crimson Corset Bodice + Golden V-Trim
+    const bodice = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.45, 0.92, 16), velvetMat);
+    bodice.position.y = 2.86;
     bodice.castShadow = true;
     g.add(bodice);
 
-    const ruff = new THREE.Mesh(new THREE.TorusGeometry(0.65, 0.14, 8, 18), sharedIvory);
-    ruff.rotation.x = Math.PI / 2;
-    ruff.position.y = 3.4;
-    g.add(ruff);
+    const waistGold = new THREE.Mesh(new THREE.TorusGeometry(0.49, 0.055, 8, 20), sharedBrass);
+    waistGold.rotation.x = Math.PI / 2;
+    waistGold.position.y = 2.46;
+    g.add(waistGold);
 
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.52, 16, 14), sharedSkin);
-    head.position.y = 3.92;
-    head.castShadow = true;
-    g.add(head);
+    // Dramatic Sculpted 16-Pleat Elizabethan Lace Ruff Collar!
+    const ruffGroup = new THREE.Group();
+    ruffGroup.position.y = 3.36;
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2;
+      const pleat = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), ruffMat);
+      pleat.scale.set(1.35, 0.55, 0.72);
+      pleat.position.set(Math.cos(a) * 0.68, Math.sin(a * 8) * 0.03, Math.sin(a) * 0.68);
+      pleat.rotation.y = -a;
+      pleat.rotation.z = 0.25;
+      pleat.castShadow = true;
+      ruffGroup.add(pleat);
+    }
+    g.add(ruffGroup);
+
+    // Sculpted Puffed Royal Shoulders, Sleeves & Porcelain Hands
+    for (const s of [-1, 1]) {
+      const shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.32, 14, 12), velvetMat);
+      shoulder.position.set(s * 0.74, 3.08, 0);
+      shoulder.castShadow = true;
+      g.add(shoulder);
+
+      const bandGold = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.04, 6, 14), sharedBrass);
+      bandGold.position.set(s * 0.74, 3.08, 0);
+      bandGold.rotation.y = Math.PI / 2;
+      g.add(bandGold);
+
+      const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.12, 0.72, 10), velvetMat);
+      sleeve.position.set(s * 0.88, 2.55, 0.22);
+      sleeve.rotation.z = -s * 0.28;
+      sleeve.rotation.x = -0.35;
+      g.add(sleeve);
+
+      const cuff = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.045, 6, 12), ruffMat);
+      cuff.position.set(s * 0.96, 2.26, 0.36);
+      cuff.rotation.x = Math.PI / 2;
+      g.add(cuff);
+
+      const hand = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), skinMat);
+      hand.position.set(s * 0.98, 2.15, 0.44);
+      g.add(hand);
+    }
+
+    // Imperial Porcelain Head + Coiled Dark-Chestnut Royal Updo & Pearl Earrings!
+    const headGroup = new THREE.Group();
+    headGroup.position.set(0, 4.02, 0);
+    g.add(headGroup);
+
+    const head = createPorcelainHead(0.58, textures.faceQueen, 0.98, 0.94);
+    headGroup.add(head);
+
+    // Sculpted Heart-Shaped Hairline (tilted cleanly high off forehead!) & Coiled Side Chignons
+    const hairTop = new THREE.Mesh(
+      new THREE.SphereGeometry(0.62, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.45),
+      darkHairMat
+    );
+    hairTop.position.set(0, 0.14, -0.08);
+    hairTop.rotation.x = -0.48;
+    hairTop.castShadow = true;
+    headGroup.add(hairTop);
+
+    // Sculpted scalloped royal pompadour crest framing upper forehead
+    for (const s of [-1, 1]) {
+      const wave = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 10), darkHairMat);
+      wave.scale.set(1.2, 0.72, 0.85);
+      wave.position.set(s * 0.28, 0.42, 0.24);
+      headGroup.add(wave);
+    }
+
+    for (const s of [-1, 1]) {
+      const sideRoll = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.13, 10, 16), darkHairMat);
+      sideRoll.position.set(s * 0.56, 0.12, -0.05);
+      sideRoll.rotation.y = Math.PI / 2;
+      sideRoll.castShadow = true;
+      headGroup.add(sideRoll);
+
+      const backBun = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 10), darkHairMat);
+      backBun.position.set(s * 0.25, 0.16, -0.45);
+      headGroup.add(backBun);
+
+      // Golden Pearl Drop Earrings!
+      const earring = new THREE.Mesh(new THREE.SphereGeometry(0.085, 8, 8), sharedBrass);
+      earring.scale.set(0.85, 1.35, 0.85);
+      earring.position.set(s * 0.56, -0.22, 0.02);
+      headGroup.add(earring);
+    }
 
     // Floating Royal Crown of Attention-Head Jewels
     const crownGroup = new THREE.Group();
-    crownGroup.position.y = 4.65;
-    const crownBand = new THREE.Mesh(new THREE.TorusGeometry(0.48, 0.09, 8, 18), sharedBrass);
+    crownGroup.position.set(0.08, 4.92, 0);
+    crownGroup.rotation.z = -0.1;
+    const crownBand = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.085, 8, 20), sharedBrass);
     crownBand.rotation.x = Math.PI / 2;
     crownGroup.add(crownBand);
+    const rubyMat = new THREE.MeshStandardMaterial({
+      color: 0xe33c32,
+      emissive: 0x991814,
+      emissiveIntensity: 0.72,
+      roughness: 0.18,
+    });
     for (let i = 0; i < 6; i++) {
       const a = (i / 6) * Math.PI * 2;
-      const spike = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.42, 6), sharedBrass);
-      spike.position.set(Math.cos(a) * 0.46, 0.22, Math.sin(a) * 0.46);
+      const spike = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.44, 6), sharedBrass);
+      spike.position.set(Math.cos(a) * 0.44, 0.24, Math.sin(a) * 0.44);
       crownGroup.add(spike);
+      const pearl = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), rubyMat);
+      pearl.position.set(Math.cos(a) * 0.44, 0.46, Math.sin(a) * 0.44);
+      crownGroup.add(pearl);
     }
     g.add(crownGroup);
 
-    // Giant Pruning Scepter
+    // Ornate Royal Pruning Scepter held in Right Hand
     const scepter = new THREE.Group();
-    scepter.position.set(1.05, 2.7, 0.45);
-    const sShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.06, 3.2, 8), sharedBrass);
+    scepter.position.set(1.06, 2.65, 0.48);
+    const sShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.055, 3.25, 10), sharedBrass);
     scepter.add(sShaft);
-    const sHeart = new THREE.Mesh(
-      new THREE.OctahedronGeometry(0.38, 0),
-      new THREE.MeshStandardMaterial({
-        color: 0xe33c32,
-        emissive: 0x991814,
-        emissiveIntensity: 0.75,
-      })
-    );
-    sHeart.position.y = 1.75;
-    scepter.add(sHeart);
+    const sOrb = new THREE.Mesh(new THREE.SphereGeometry(0.32, 14, 12), rubyMat);
+    sOrb.position.y = 1.65;
+    scepter.add(sOrb);
+    const sRing1 = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.045, 8, 18), sharedBrass);
+    sRing1.position.y = 1.65;
+    const sRing2 = sRing1.clone();
+    sRing2.rotation.y = Math.PI / 2;
+    scepter.add(sRing1, sRing2);
+    const sTop = new THREE.Mesh(new THREE.OctahedronGeometry(0.16, 0), sharedBrass);
+    sTop.position.y = 2.08;
+    scepter.add(sTop);
     g.add(scepter);
 
     // Phase 2 Hallucination Shield bubble (hidden until Phase 2!)
     const shieldBubble = new THREE.Mesh(
-      new THREE.SphereGeometry(2.55, 20, 14),
+      new THREE.SphereGeometry(2.75, 20, 14),
       new THREE.MeshBasicMaterial({
         color: 0xe34b3c,
         transparent: true,
@@ -654,11 +1194,11 @@ export function buildAllNPCs(scene, getTerrainHeight) {
         wireframe: true,
       })
     );
-    shieldBubble.position.y = 2.4;
+    shieldBubble.position.y = 2.55;
     shieldBubble.visible = false;
     g.add(shieldBubble);
 
-    const beacon = addQuestBeacon(g, 5.75);
+    const beacon = addQuestBeacon(g, 6.05);
     scene.add(g);
 
     npcs.push({
@@ -676,11 +1216,11 @@ export function buildAllNPCs(scene, getTerrainHeight) {
       shieldBubble,
       gownMat,
       update(t) {
-        crownGroup.rotation.y = t * 1.1;
-        crownGroup.position.y = 4.65 + Math.sin(t * 2.4) * 0.1;
-        scepter.rotation.z = Math.sin(t * 2.0) * 0.12;
+        crownGroup.rotation.y = t * 1.05;
+        crownGroup.position.y = 4.92 + Math.sin(t * 2.4) * 0.1;
+        scepter.rotation.z = Math.sin(t * 2.0) * 0.1;
         beacon.rotation.y = t * 2.2;
-        beacon.position.y = 5.75 + Math.sin(t * 2.5) * 0.18;
+        beacon.position.y = 6.05 + Math.sin(t * 2.5) * 0.18;
       },
     });
   }

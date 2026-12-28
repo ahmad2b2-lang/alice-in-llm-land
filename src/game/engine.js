@@ -46,10 +46,10 @@ export class AliceGameEngine {
     // Build textures, world, Alice, NPCs, Enemies
     this.textures = createWorldTextures();
     this.world = buildLLMWorld(this.scene, this.textures);
-    this.alice = createAliceModel();
+    this.alice = createAliceModel(this.textures);
     this.scene.add(this.alice.mesh);
 
-    this.npcs = buildAllNPCs(this.scene, this.world.getTerrainHeight);
+    this.npcs = buildAllNPCs(this.scene, this.world.getTerrainHeight, this.textures);
     this.enemies = buildInitialEnemies(this.scene, this.textures, this.world.getTerrainHeight);
 
     // Game progression & RPG State
