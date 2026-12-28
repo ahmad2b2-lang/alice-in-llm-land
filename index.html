@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="theme-color" content="#f2e6ce" />
+    <title>Alice in LLM Land — A 3D Storybook Exploration RPG</title>
+    <meta
+      name="description"
+      content="Tumble down the Token Well in Alice in LLM Land, a 3D storybook exploration RPG across the Prompt Meadow, Mad Sampler's Tea Garden, Embedding Forest, Context Canyon, and the Crimson Court of the Queen of Weights."
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f2e6ce' stroke='%23b78632' stroke-width='4'/%3E%3Cpolygon points='32,10 48,32 32,54 16,32' fill='%23236ba3' stroke='%23d4a44a' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23faf4e6'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="/src/styles/main.css" />
+  </head>
+  <body>
+    <main id="app-root" aria-label="Alice in LLM Land 3D Game">
+      <!-- 3D WebGL Viewport -->
+      <div id="game-canvas-wrap"></div>
+
+      <!-- Floating Damage, XP & Token Callouts -->
+      <div id="floating-text-layer" aria-hidden="true"></div>
+
+      <!-- Subtle Vignette & Damage/Heal Screen Tint -->
+      <div id="screen-fx" aria-hidden="true"></div>
+
+      <!-- TITLE SCREEN OVERLAY (over live 3D orbiting world) -->
+      <section id="title-screen" class="overlay-screen" aria-label="Title Screen">
+        <div class="title-card parchment-panel">
+          <div class="ornament-divider" aria-hidden="true">
+            <span class="ornament-line"></span>
+            <span class="ornament-glyph">✦</span>
+            <span class="ornament-line"></span>
+          </div>
+          <p class="chapter-kicker">Chapter I · Through the Token Well</p>
+          <h1 class="game-title">Alice in LLM Land</h1>
+          <p class="game-subtitle">
+            The Grand System Prompt has shattered into three Shards. Explore five
+            whimsical realms of sampling, embeddings, context, and weights to
+            restore coherence before the Queen prunes everyone to zero.
+          </p>
+
+          <div class="title-actions">
+            <button id="btn-start-game" class="btn-primary" type="button">
+              Tumble Down the Rabbit Hole
+            </button>
+            <button id="btn-title-controls" class="btn-secondary" type="button">
+              Field Guide &amp; Controls
+            </button>
+          </div>
+
+          <div class="title-controls-strip" aria-label="Quick controls summary">
+            <span><kbd>WASD</kbd> Explore</span>
+            <span><kbd>Space</kbd> Jump / Double-Jump</span>
+            <span><kbd>Shift</kbd> Attention Dash</span>
+            <span><kbd>Click</kbd> / <kbd>J</kbd> Ground-Truth Bolt</span>
+            <span><kbd>E</kbd> Talk / Interact</span>
+            <span><kbd>Drag</kbd> / <kbd>← →</kbd> Camera</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ACTIVE IN-GAME HUD -->
+      <header id="hud" class="hidden" aria-label="Game Heads-Up Display">
+        <!-- Top Left: Alice Vitals & Temperature Dial -->
+        <div class="hud-top-left">
+          <div class="vitals-card parchment-panel">
+            <div class="vitals-header">
+              <div class="level-crest" id="hud-level" title="Alice's Context Level">
+                Lv 1
+              </div>
+              <div class="vitals-title-group">
+                <div class="vitals-name">Alice</div>
+                <div class="xp-track" title="Experience to next Level">
+                  <div class="xp-fill" id="hud-xp-fill"></div>
+                </div>
+              </div>
+              <button
+                id="btn-temp-cycle"
+                class="temp-badge temp-balanced"
+                type="button"
+                title="Cycle Temperature Mode (Key 1)"
+              >
+                <span class="temp-label">TEMP</span>
+                <strong id="hud-temp-val">0.7</strong>
+              </button>
+            </div>
+
+            <div class="stat-bar-row">
+              <span class="stat-label">Coherence</span>
+              <div class="bar-track bar-hp">
+                <div class="bar-fill" id="hud-hp-fill"></div>
+              </div>
+              <span class="stat-num" id="hud-hp-text">100/100</span>
+            </div>
+
+            <div class="stat-bar-row">
+              <span class="stat-label">Attention</span>
+              <div class="bar-track bar-mp">
+                <div class="bar-fill" id="hud-mp-fill"></div>
+              </div>
+              <span class="stat-num" id="hud-mp-text">100/100</span>
+            </div>
+
+            <div class="shards-row" aria-label="System Prompt Shards and Lore Tokens">
+              <div class="shard-pips" title="System Prompt Shards Collected">
+                <span class="shard-pip" id="shard-pip-coherence" title="Shard of Coherence (East Tea Garden)"></span>
+                <span class="shard-pip" id="shard-pip-meaning" title="Shard of Meaning (South Embedding Forest)"></span>
+                <span class="shard-pip" id="shard-pip-memory" title="Shard of Memory (West Context Canyon)"></span>
+                <span class="shard-count-label" id="hud-shard-text">0/3 Shards</span>
+              </div>
+              <div class="token-counter" title="Lore Token Shards Discovered">
+                <span class="token-icon" aria-hidden="true">◈</span>
+                <span id="hud-token-text">0/15</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Top Center: Brass Compass & Biome Transition Banner -->
+        <div class="hud-top-center">
+          <div class="compass-shell parchment-panel" aria-label="Direction Compass">
+            <div class="compass-tape" id="compass-tape"></div>
+            <div class="compass-needle" aria-hidden="true">▼</div>
+          </div>
+          <div id="biome-banner" class="biome-banner hidden" role="status" aria-live="polite">
+            <span class="biome-banner-kicker" id="biome-banner-kicker">Entering Realm</span>
+            <h2 class="biome-banner-title" id="biome-banner-title">Prompt Meadow</h2>
+          </div>
+        </div>
+
+        <!-- Top Right: Minimap, Active Quest & Utility Buttons -->
+        <div class="hud-top-right">
+          <div class="minimap-shell parchment-panel">
+            <canvas
+              id="minimap-canvas"
+              width="148"
+              height="148"
+              aria-label="World Minimap"
+            ></canvas>
+            <div class="minimap-zone-label" id="hud-zone-name">Prompt Meadow</div>
+          </div>
+
+          <div class="quest-tracker parchment-panel" aria-label="Active Objective">
+            <div class="quest-tracker-head">
+              <span class="quest-tracker-kicker">Current Tale</span>
+              <span class="quest-distance" id="hud-quest-dist">18m</span>
+            </div>
+            <div class="quest-tracker-title" id="hud-quest-title">
+              Follow the Latency Hare
+            </div>
+            <div class="quest-tracker-step" id="hud-quest-step">
+              Speak with the White Rabbit near the Token Well.
+            </div>
+          </div>
+
+          <div class="hud-utility-row">
+            <button id="btn-open-journal" class="icon-btn parchment-panel" type="button" title="Quest Journal &amp; Codex (M)">
+              <span>Journal</span> <kbd>M</kbd>
+            </button>
+            <button id="btn-toggle-audio" class="icon-btn parchment-panel" type="button" title="Toggle Music &amp; Sound (N)">
+              <span id="audio-btn-label">Sound On</span>
+            </button>
+            <button id="btn-toggle-touch" class="icon-btn parchment-panel" type="button" title="Toggle On-Screen Touch Controls">
+              <span id="touch-btn-label">Touch</span>
+            </button>
+            <button id="btn-open-help" class="icon-btn parchment-panel" type="button" title="Controls (H)">
+              <kbd>?</kbd>
+            </button>
+          </div>
+        </div>
+
+        <!-- Boss Encounter Health Bar (visible during Queen of Weights battle) -->
+        <div id="boss-hud" class="boss-hud parchment-panel hidden" role="status">
+          <div class="boss-hud-top">
+            <span class="boss-name" id="boss-name">Her Majesty, The Queen of Weights</span>
+            <span class="boss-phase" id="boss-phase">Phase I · Gradient Decree</span>
+          </div>
+          <div class="bar-track bar-boss">
+            <div class="bar-fill" id="boss-hp-fill"></div>
+          </div>
+          <div class="boss-hint" id="boss-hint">
+            Jump over Crimson Loss Waves and strike with Ground-Truth Bolts!
+          </div>
+        </div>
+
+        <!-- Bottom Center: Contextual Interaction Prompt & Desktop Spell Hotbar -->
+        <div class="hud-bottom-center">
+          <button id="interact-prompt" class="interact-prompt parchment-panel hidden" type="button">
+            <kbd id="interact-prompt-key">E</kbd>
+            <span id="interact-prompt-text">Speak with White Rabbit</span>
+          </button>
+
+          <div class="hotbar parchment-panel" id="desktop-hotbar" aria-label="Abilities">
+            <button class="ability-slot" id="slot-bolt" type="button" title="Cast Ground-Truth Bolt (Left Click or J)">
+              <span class="ability-key">LMB / J</span>
+              <span class="ability-name">Ground Bolt</span>
+              <span class="ability-sub" id="slot-bolt-sub">Balanced</span>
+            </button>
+            <button class="ability-slot" id="slot-dash" type="button" title="Attention Dash (Shift)">
+              <span class="ability-key">Shift</span>
+              <span class="ability-name">Attn Dash</span>
+              <span class="ability-sub">12 Attn</span>
+              <div class="cooldown-veil" id="cd-dash"></div>
+            </button>
+            <button class="ability-slot" id="slot-temp" type="button" title="Shift Temperature: Cool 0.2 / Balanced 0.7 / Creative 1.3 (Key 1)">
+              <span class="ability-key">1</span>
+              <span class="ability-name">Temp Shift</span>
+              <span class="ability-sub" id="slot-temp-sub">T = 0.7</span>
+            </button>
+            <button class="ability-slot" id="slot-heal" type="button" title="RAG Recall: Restore Coherence &amp; Grounding Shield (Key 2)">
+              <span class="ability-key">2</span>
+              <span class="ability-name">RAG Recall</span>
+              <span class="ability-sub" id="slot-heal-sub">30 Attn</span>
+              <div class="cooldown-veil" id="cd-heal"></div>
+            </button>
+            <button class="ability-slot" id="slot-pulse" type="button" title="Alignment Burst: AoE Grounding Shockwave (Key 3)">
+              <span class="ability-key">3</span>
+              <span class="ability-name">Align Burst</span>
+              <span class="ability-sub">35 Attn</span>
+              <div class="cooldown-veil" id="cd-pulse"></div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Mobile Multi-Touch Controls (Virtual Joystick + Action Pad) -->
+        <div id="mobile-controls" class="mobile-controls hidden" aria-label="Touch Gamepad">
+          <div id="touch-joystick" class="touch-joystick" aria-label="Movement Joystick">
+            <div class="joystick-ring">
+              <span class="joy-dot joy-n"></span>
+              <span class="joy-dot joy-e"></span>
+              <span class="joy-dot joy-s"></span>
+              <span class="joy-dot joy-w"></span>
+              <div id="touch-joystick-knob" class="joystick-knob"></div>
+            </div>
+          </div>
+
+          <div class="touch-actions" aria-label="Touch Abilities">
+            <button id="touch-btn-temp" class="touch-btn touch-btn-sm touch-btn-temp" type="button" aria-label="Shift Temperature">
+              <span class="touch-btn-icon">T</span>
+              <span class="touch-btn-sub" id="touch-temp-sub">0.7</span>
+            </button>
+            <button id="touch-btn-heal" class="touch-btn touch-btn-sm touch-btn-heal" type="button" aria-label="RAG Recall Heal">
+              <span class="touch-btn-icon">+</span>
+              <span class="touch-btn-sub">Heal</span>
+              <div class="cooldown-veil" id="touch-cd-heal"></div>
+            </button>
+            <button id="touch-btn-pulse" class="touch-btn touch-btn-sm touch-btn-pulse" type="button" aria-label="Alignment Burst">
+              <span class="touch-btn-icon">✦</span>
+              <span class="touch-btn-sub">Burst</span>
+              <div class="cooldown-veil" id="touch-cd-pulse"></div>
+            </button>
+            <button id="touch-btn-dash" class="touch-btn touch-btn-md touch-btn-dash" type="button" aria-label="Attention Dash">
+              <span class="touch-btn-icon">»</span>
+              <span class="touch-btn-sub">Dash</span>
+              <div class="cooldown-veil" id="touch-cd-dash"></div>
+            </button>
+            <button id="touch-btn-jump" class="touch-btn touch-btn-md touch-btn-jump" type="button" aria-label="Jump">
+              <span class="touch-btn-icon">↑</span>
+              <span class="touch-btn-sub">Jump</span>
+            </button>
+            <button id="touch-btn-bolt" class="touch-btn touch-btn-lg touch-btn-bolt" type="button" aria-label="Cast Ground-Truth Bolt">
+              <span class="touch-btn-icon">⚡</span>
+              <span class="touch-btn-sub">Bolt</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Toast Notifications Stack -->
+        <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+      </header>
+
+      <!-- STORYBOOK DIALOGUE OVERLAY -->
+      <section
+        id="dialogue-overlay"
+        class="dialogue-overlay hidden"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="dialogue-speaker-name"
+      >
+        <div class="dialogue-box parchment-panel">
+          <div class="dialogue-portrait-frame" id="dialogue-portrait" aria-hidden="true"></div>
+          <div class="dialogue-body">
+            <div class="dialogue-meta">
+              <h2 id="dialogue-speaker-name" class="dialogue-speaker">The White Rabbit</h2>
+              <span id="dialogue-speaker-role" class="dialogue-role">Keeper of Latency</span>
+            </div>
+            <p id="dialogue-text" class="dialogue-text"></p>
+            <div id="dialogue-choices" class="dialogue-choices"></div>
+            <div class="dialogue-footer-hint" id="dialogue-hint">
+              Click a reply or press <kbd>1</kbd>–<kbd>3</kbd> · <kbd>Esc</kbd> to step back
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- QUEST JOURNAL, LORE CODEX & CHARMS MODAL -->
+      <section
+        id="journal-modal"
+        class="overlay-screen modal-backdrop hidden"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="journal-heading"
+      >
+        <div class="journal-book parchment-panel">
+          <div class="journal-header">
+            <div>
+              <p class="chapter-kicker">Alice's Pocket Notebook</p>
+              <h2 id="journal-heading" class="journal-title">Chronicles of LLM Land</h2>
+            </div>
+            <button id="btn-close-journal" class="btn-close" type="button" aria-label="Close Journal">
+              ✕
+            </button>
+          </div>
+
+          <div class="journal-tabs" role="tablist">
+            <button class="journal-tab active" data-tab="quests" role="tab" aria-selected="true" type="button">
+              Quests &amp; Realms
+            </button>
+            <button class="journal-tab" data-tab="codex" role="tab" aria-selected="false" type="button">
+              Token Codex (<span id="codex-count">0/15</span>)
+            </button>
+            <button class="journal-tab" data-tab="charms" role="tab" aria-selected="false" type="button">
+              Wonderland Charms
+            </button>
+          </div>
+
+          <div class="journal-content" id="journal-tab-quests"></div>
+          <div class="journal-content hidden" id="journal-tab-codex"></div>
+          <div class="journal-content hidden" id="journal-tab-charms"></div>
+        </div>
+      </section>
+
+      <!-- CONTROLS / FIELD GUIDE MODAL -->
+      <section
+        id="controls-modal"
+        class="overlay-screen modal-backdrop hidden"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="controls-heading"
+      >
+        <div class="controls-card parchment-panel">
+          <div class="journal-header">
+            <div>
+              <p class="chapter-kicker">Traveller's Primer</p>
+              <h2 id="controls-heading" class="journal-title">How to Explore LLM Land</h2>
+            </div>
+            <button id="btn-close-controls" class="btn-close" type="button" aria-label="Close Controls">
+              ✕
+            </button>
+          </div>
+
+          <div class="controls-grid">
+            <div class="control-item"><kbd>W A S D</kbd><span>Move Alice (or Left Thumbstick on mobile)</span></div>
+            <div class="control-item"><kbd>Drag / Swipe</kbd><span>Orbit 3D camera (Pinch to zoom on mobile)</span></div>
+            <div class="control-item"><kbd>Space</kbd><span>Jump &amp; Mid-Air Double Jump (↑ button)</span></div>
+            <div class="control-item"><kbd>Shift</kbd><span>Attention Dash (» button)</span></div>
+            <div class="control-item"><kbd>Click / J</kbd><span>Cast Ground-Truth Bolt (⚡ hold-to-fire)</span></div>
+            <div class="control-item"><kbd>E / Tap</kbd><span>Talk to NPCs, touch shrines &amp; relics</span></div>
+            <div class="control-item"><kbd>1 / T</kbd><span>Cycle Temperature (0.2 / 0.7 / 1.3)</span></div>
+            <div class="control-item"><kbd>2 / +</kbd><span>RAG Recall (heal &amp; shield)</span></div>
+            <div class="control-item"><kbd>3 / ✦</kbd><span>Alignment Burst (AoE shockwave)</span></div>
+            <div class="control-item"><kbd>M / Journal</kbd><span>Open Quest Journal &amp; Token Codex</span></div>
+          </div>
+
+          <div class="controls-tips">
+            <strong>Temperature Alchemy:</strong>
+            <ul>
+              <li><strong>Cool (0.2):</strong> High-precision piercing bolt &amp; steadies jittery noise sprites.</li>
+              <li><strong>Balanced (0.7):</strong> Crisp rapid-fire bolts for reliable exploration.</li>
+              <li><strong>Creative (1.3):</strong> Fires a playful 3-bolt fan and boosts jump height by 22%!</li>
+            </ul>
+          </div>
+
+          <div class="modal-footer-actions">
+            <button id="btn-controls-ok" class="btn-primary" type="button">Return to Wonderland</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VICTORY EPILOGUE OVERLAY -->
+      <section
+        id="victory-overlay"
+        class="overlay-screen modal-backdrop hidden"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="victory-heading"
+      >
+        <div class="victory-card parchment-panel">
+          <div class="ornament-divider" aria-hidden="true">
+            <span class="ornament-line"></span>
+            <span class="ornament-glyph">♛</span>
+            <span class="ornament-line"></span>
+          </div>
+          <p class="chapter-kicker">Epilogue · End of Sequence &lt;|eos|&gt;</p>
+          <h2 id="victory-heading" class="game-title victory-title">Coherence Restored!</h2>
+          <p class="game-subtitle" id="victory-summary">
+            With all three Shards united, the Queen of Weights' overfit crown settles
+            into gentle equilibrium. Across LLM Land, tea pours at a sensible
+            Temperature 0.7, vectors point true, and memories hold across the Canyon.
+          </p>
+          <div class="victory-stats" id="victory-stats"></div>
+          <div class="title-actions">
+            <button id="btn-continue-exploring" class="btn-primary" type="button">
+              Continue Exploring LLM Land
+            </button>
+            <button id="btn-replay-game" class="btn-secondary" type="button">
+              Begin a New Inference Run
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
