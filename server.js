@@ -28,7 +28,11 @@ function serveFile(res, filePath) {
   const ext = path.extname(filePath).toLowerCase();
   const contentType = MIME_TYPES[ext] || 'application/octet-stream';
   const cacheControl =
-    ext === '.html' ? 'no-cache' : 'public, max-age=31536000, immutable';
+    ext === '.html'
+      ? 'no-store, no-cache, must-revalidate'
+      : ext === '.js' || ext === '.css'
+        ? 'public, max-age=31536000, immutable'
+        : 'public, max-age=3600';
 
   fs.readFile(filePath, (err, data) => {
     if (err) {

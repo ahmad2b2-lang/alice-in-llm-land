@@ -1053,9 +1053,10 @@ export class AliceGameEngine {
     this.state.queenDefeated = true;
     this.state.foesAligned += 1;
 
-    // Gentle golden gown tint for Rebalanced Queen
-    this.boss.npc.gownMat.color.setHex(0xc44b47);
+    // Warm golden glow for Rebalanced Queen
+    if (this.boss.npc.gownMat) this.boss.npc.gownMat.color.setHex(0xfff4d9);
     this.boss.npc.mesh.position.set(0, 2.24, -78);
+    this.boss.npc.mesh.rotation.set(0, 0, 0);
 
     // Clear remaining summons
     this.enemies = this.enemies.filter((e) => {
@@ -1083,6 +1084,16 @@ export class AliceGameEngine {
   _updateBoss(dt, t) {
     if (!this.boss.active) return;
     const q = this.boss.npc.mesh;
+    const standee = this.boss.npc.standeeMesh;
+
+    // Keep Queen porcelain figurine facing camera cleanly
+    q.rotation.y = 0;
+    if (standee) {
+      standee.rotation.y = Math.atan2(
+        this.camera.position.x - q.position.x,
+        this.camera.position.z - q.position.z
+      );
+    }
 
     // Gently glide around Colosseum center (0, -68)
     if (this.boss.stunTimer > 0) {
@@ -1099,7 +1110,6 @@ export class AliceGameEngine {
     q.position.x = THREE.MathUtils.lerp(q.position.x, targetX, dt * 1.8);
     q.position.z = THREE.MathUtils.lerp(q.position.z, targetZ, dt * 1.8);
     q.position.y = 2.24 + Math.sin(t * 2.5) * 0.12;
-    q.lookAt(this.player.x, q.position.y, this.player.z);
 
     // Orbit Bias Crystals in Phase 2
     for (const cr of this.boss.crystals) {
@@ -1352,7 +1362,7 @@ export class AliceGameEngine {
     }
     for (const n of this.npcs) {
       if (n.id === 'queen' && this.boss.active) continue;
-      n.update(this.elapsed, dt);
+      n.update(this.elapsed, dt, this.camera.position);
     }
 
     // Title Screen scenic orbit
@@ -1360,7 +1370,7 @@ export class AliceGameEngine {
       const a = this.elapsed * 0.16;
       this.camera.position.set(Math.sin(a) * 28, 12.5 + Math.sin(a * 1.4) * 2, Math.cos(a) * 28 - 4);
       this.camera.lookAt(0, 2.2, -5);
-      this.alice.animate(this.elapsed, dt, 0, true);
+      this.alice.animate(this.elapsed, dt, 0, true, this.camera.position, this.player.facing);
       this.renderer.render(this.scene, this.camera);
       return;
     }
@@ -1384,6 +1394,11 @@ export class AliceGameEngine {
     this._updateParticles(dt);
     this._updateCamera(dt);
     this._updateBiomeAtmosphere(dt);
+
+    // Refresh Alice standee facing after camera update (also handles paused/dialogue camera orientation)
+    if (this.ui.isModalBlocking()) {
+      this.alice.animate(this.elapsed, dt, 0, this.player.grounded, this.camera.position, this.player.facing);
+    }
 
     // Update UI indicators
     const objective = this.getCurrentObjective();
@@ -1539,7 +1554,7 @@ export class AliceGameEngine {
     }
 
     this._placeAliceMesh();
-    this.alice.animate(this.elapsed, dt, moveMag, p.grounded);
+    this.alice.animate(this.elapsed, dt, moveMag, p.grounded, this.camera.position, p.facing);
   }
 
   _updateInteractables() {

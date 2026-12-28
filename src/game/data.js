@@ -95,107 +95,29 @@ export const TEMPERATURE_MODES = [
   },
 ];
 
-// Illustrated SVG Storybook Portraits for Dialogue
-export const PORTRAITS = {
-  rabbit: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-    <ellipse cx="38" cy="24" rx="8" ry="22" fill="#fbf7ef" stroke="#7a551c" stroke-width="2.5" transform="rotate(-10 38 24)"/>
-    <ellipse cx="38" cy="26" rx="4" ry="15" fill="#efb8b3" transform="rotate(-10 38 26)"/>
-    <ellipse cx="62" cy="24" rx="8" ry="22" fill="#fbf7ef" stroke="#7a551c" stroke-width="2.5" transform="rotate(10 62 24)"/>
-    <ellipse cx="62" cy="26" rx="4" ry="15" fill="#efb8b3" transform="rotate(10 62 26)"/>
-    <circle cx="50" cy="56" r="24" fill="#fbf7ef" stroke="#7a551c" stroke-width="2.5"/>
-    <circle cx="41" cy="52" r="3.2" fill="#241d17"/>
-    <circle cx="59" cy="52" r="3.2" fill="#241d17"/>
-    <circle cx="59" cy="52" r="7" fill="none" stroke="#c49234" stroke-width="2"/>
-    <polygon points="47,60 53,60 50,64" fill="#d97d76"/>
-    <path d="M44 68 Q50 72 56 68" fill="none" stroke="#7a551c" stroke-width="2" stroke-linecap="round"/>
-    <path d="M28 84 Q50 74 72 84 L76 98 L24 98 Z" fill="#b7322e" stroke="#7a551c" stroke-width="2"/>
-    <circle cx="74" cy="78" r="10" fill="#f2d179" stroke="#7a551c" stroke-width="2"/>
-    <path d="M74 78 L74 72 M74 78 L79 78" stroke="#241d17" stroke-width="2" stroke-linecap="round"/>
-  </svg>`,
-  hatter: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-    <path d="M24 44 L20 11 L80 11 L74 44 Z" fill="#327368" stroke="#241d17" stroke-width="2.2"/>
-    <path d="M26 35 L74 35 L73 43 L27 43 Z" fill="#5b3822"/>
-    <rect x="61" y="16" width="14" height="17" rx="1.5" fill="#faf4e6" stroke="#7a551c" stroke-width="1.4" transform="rotate(10 68 24)"/>
-    <text x="68" y="28" font-size="11" font-family="Georgia,serif" text-anchor="middle" fill="#241d17">♠</text>
-    <circle cx="38" cy="36" r="8" fill="#f7efdc" stroke="#c9963a" stroke-width="2.4"/>
-    <path d="M38 36 L41 31" stroke="#b72b28" stroke-width="1.8" stroke-linecap="round"/>
-    <circle cx="54" cy="37" r="4.5" fill="none" stroke="#d9a94c" stroke-width="2.2" stroke-dasharray="2.5 1.8"/>
-    <ellipse cx="50" cy="45" rx="36" ry="6.5" fill="#255950" stroke="#241d17" stroke-width="2"/>
-    <circle cx="28" cy="60" r="8" fill="#c25424"/>
-    <circle cx="72" cy="60" r="8" fill="#c25424"/>
-    <circle cx="50" cy="63" r="19" fill="#f9dbc1" stroke="#7a551c" stroke-width="2"/>
-    <circle cx="38" cy="66" r="4.5" fill="#e89182" opacity="0.5"/>
-    <circle cx="62" cy="66" r="4.5" fill="#e89182" opacity="0.5"/>
-    <circle cx="43" cy="59" r="3.6" fill="#fffdf8" stroke="#241d17" stroke-width="1.2"/>
-    <circle cx="43" cy="59" r="2.2" fill="#3b7349"/>
-    <circle cx="57" cy="59" r="3.6" fill="#fffdf8" stroke="#241d17" stroke-width="1.2"/>
-    <circle cx="57" cy="59" r="2.2" fill="#3b7349"/>
-    <path d="M40 69 Q50 79 60 69 Q50 72 40 69 Z" fill="#fffdf8" stroke="#8f4733" stroke-width="1.6"/>
-    <path d="M28 98 L33 83 L67 83 L72 98 Z" fill="#8c4b2b" stroke="#241d17" stroke-width="1.8"/>
-    <polygon points="36,80 50,86 36,92" fill="#2c756b" stroke="#241d17" stroke-width="1.4"/>
-    <polygon points="64,80 50,86 64,92" fill="#2c756b" stroke="#241d17" stroke-width="1.4"/>
-    <circle cx="50" cy="86" r="3.5" fill="#235e56"/>
-  </svg>`,
-  cheshire: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-    <polygon points="24,42 30,18 44,34" fill="#3a8079" stroke="#241d17" stroke-width="2.2"/>
-    <polygon points="76,42 70,18 56,34" fill="#3a8079" stroke="#241d17" stroke-width="2.2"/>
-    <ellipse cx="50" cy="56" rx="30" ry="25" fill="#4f9990" stroke="#241d17" stroke-width="2.5"/>
-    <path d="M26 49 Q50 42 74 49" fill="none" stroke="#245c56" stroke-width="4" opacity="0.5"/>
-    <ellipse cx="38" cy="49" rx="6" ry="5" fill="#f7d259" stroke="#241d17" stroke-width="1.8"/>
-    <ellipse cx="62" cy="49" rx="6" ry="5" fill="#f7d259" stroke="#241d17" stroke-width="1.8"/>
-    <rect x="37" y="45" width="2.2" height="8" rx="1" fill="#241d17"/>
-    <rect x="61" y="45" width="2.2" height="8" rx="1" fill="#241d17"/>
-    <path d="M26 62 Q50 84 74 62 Q50 71 26 62 Z" fill="#fffdf6" stroke="#241d17" stroke-width="2"/>
-    <line x1="38" y1="67" x2="38" y2="73" stroke="#241d17" stroke-width="1.5"/>
-    <line x1="50" y1="68" x2="50" y2="75" stroke="#241d17" stroke-width="1.5"/>
-    <line x1="62" y1="67" x2="62" y2="73" stroke="#241d17" stroke-width="1.5"/>
-  </svg>`,
-  caterpillar: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-    <circle cx="72" cy="24" r="7" fill="none" stroke="#4799d1" stroke-width="2" opacity="0.7"/>
-    <circle cx="80" cy="14" r="5" fill="none" stroke="#4799d1" stroke-width="1.8" opacity="0.5"/>
-    <circle cx="50" cy="78" r="16" fill="#2f7a6e" stroke="#241d17" stroke-width="2"/>
-    <circle cx="50" cy="60" r="18" fill="#3a9182" stroke="#241d17" stroke-width="2"/>
-    <circle cx="50" cy="40" r="17" fill="#51a898" stroke="#241d17" stroke-width="2.2"/>
-    <line x1="40" y1="36" x2="47" y2="38" stroke="#241d17" stroke-width="2.5"/>
-    <line x1="60" y1="36" x2="53" y2="38" stroke="#241d17" stroke-width="2.5"/>
-    <circle cx="43" cy="41" r="2.2" fill="#241d17"/>
-    <circle cx="57" cy="41" r="2.2" fill="#241d17"/>
-    <path d="M44 48 Q50 46 56 48" fill="none" stroke="#241d17" stroke-width="2"/>
-    <path d="M36 26 Q32 16 26 18 M64 26 Q68 16 74 18" fill="none" stroke="#241d17" stroke-width="2"/>
-  </svg>`,
-  tweedles: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-    <line x1="20" y1="22" x2="44" y2="22" stroke="#d4a23f" stroke-width="3" stroke-linecap="round"/>
-    <line x1="56" y1="22" x2="80" y2="22" stroke="#d4a23f" stroke-width="3" stroke-linecap="round"/>
-    <path d="M18 39 Q32 24 46 39 Z" fill="#3574a6" stroke="#241d17" stroke-width="1.8"/>
-    <path d="M54 39 Q68 24 82 39 Z" fill="#d49d35" stroke="#241d17" stroke-width="1.8"/>
-    <circle cx="32" cy="54" r="17" fill="#fde0c8" stroke="#7a551c" stroke-width="1.8"/>
-    <circle cx="68" cy="54" r="17" fill="#fde0c8" stroke="#7a551c" stroke-width="1.8"/>
-    <circle cx="22" cy="57" r="4" fill="#eb827c" opacity="0.55"/><circle cx="42" cy="57" r="4" fill="#eb827c" opacity="0.55"/>
-    <circle cx="58" cy="57" r="4" fill="#eb827c" opacity="0.55"/><circle cx="78" cy="57" r="4" fill="#eb827c" opacity="0.55"/>
-    <circle cx="27" cy="52" r="2.6" fill="#241d17"/><circle cx="37" cy="52" r="2.6" fill="#241d17"/>
-    <circle cx="63" cy="52" r="2.6" fill="#241d17"/><circle cx="73" cy="52" r="2.6" fill="#241d17"/>
-    <path d="M26 60 Q32 66 38 60" fill="none" stroke="#8c3130" stroke-width="2" stroke-linecap="round"/>
-    <path d="M62 60 Q68 66 74 60" fill="none" stroke="#8c3130" stroke-width="2" stroke-linecap="round"/>
-    <path d="M14 75 L50 75 L50 96 L14 96 Z" fill="#3876a8"/><rect x="14" y="81" width="36" height="6" fill="#dca93d"/>
-    <path d="M50 75 L86 75 L86 96 L50 96 Z" fill="#3876a8"/><rect x="50" y="81" width="36" height="6" fill="#dca93d"/>
-    <ellipse cx="32" cy="73" rx="14" ry="4.5" fill="#fbf5e8" stroke="#c8b496" stroke-width="1.3"/>
-    <ellipse cx="68" cy="73" rx="14" ry="4.5" fill="#fbf5e8" stroke="#c8b496" stroke-width="1.3"/>
-  </svg>`,
-  queen: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-    <polygon points="32,26 36,9 44,19 50,7 56,19 64,9 68,26" fill="#e5b449" stroke="#7a551c" stroke-width="1.8"/>
-    <circle cx="50" cy="17" r="2.6" fill="#b7322e"/>
-    <circle cx="27" cy="48" r="12" fill="#3b241c" stroke="#241d17" stroke-width="1.6"/>
-    <circle cx="73" cy="48" r="12" fill="#3b241c" stroke="#241d17" stroke-width="1.6"/>
-    <circle cx="50" cy="40" r="18" fill="#3b241c"/>
-    <ellipse cx="50" cy="74" rx="28" ry="11" fill="#fbf4e6" stroke="#c4ad8d" stroke-width="2"/>
-    <circle cx="50" cy="52" r="19" fill="#fcf1e6" stroke="#7a551c" stroke-width="1.8"/>
-    <path d="M36 45 Q42 40 47 47 M64 45 Q58 40 53 47" fill="none" stroke="#2b1b15" stroke-width="2.4" stroke-linecap="round"/>
-    <circle cx="42" cy="51" r="3" fill="#fffdf8" stroke="#241d17" stroke-width="1.2"/><circle cx="42" cy="51" r="1.8" fill="#5e3a1f"/>
-    <circle cx="58" cy="51" r="3" fill="#fffdf8" stroke="#241d17" stroke-width="1.2"/><circle cx="58" cy="51" r="1.8" fill="#5e3a1f"/>
-    <path d="M44 62 Q50 58 56 62 Q50 66 44 62 Z" fill="#b42228"/>
-    <path d="M22 97 L30 79 L50 85 L70 79 L78 97 Z" fill="#a62121" stroke="#d4a23f" stroke-width="2"/>
-  </svg>`,
+// Option 1 Storybook Porcelain Illustrated Portraits for Dialogue Boxes
+const PORTRAIT_FILES = {
+  rabbit: ['rabbit-portrait.jpg', 'The White Rabbit'],
+  hatter: ['hatter-portrait.jpg', 'The Mad Hatter'],
+  cheshire: ['cheshire-portrait.jpg', 'The Cheshire Classifier'],
+  caterpillar: ['caterpillar-portrait.jpg', 'The Hookah Caterpillar'],
+  tweedles: ['tweedles-portrait.jpg', 'Tweedle-Encode & Tweedle-Decode'],
+  queen: ['queen-portrait.jpg', 'The Queen of Weights'],
 };
+
+const makePortraitImg = (file, alt) =>
+  `<img src="./assets/characters/${file}?v3" alt="${alt}" class="portrait-img" loading="eager" />`;
+
+export const PORTRAITS = Object.fromEntries(
+  Object.entries(PORTRAIT_FILES).map(([k, [file, alt]]) => [k, makePortraitImg(file, alt)])
+);
+
+if (typeof window !== 'undefined') {
+  for (const [file] of Object.values(PORTRAIT_FILES)) {
+    const pre = new Image();
+    pre.src = `./assets/characters/${file}?v3`;
+  }
+}
 
 export const LORE_TOKENS = [
   { id: 'tok-bos', token: '<|bos|>', x: 0, z: -10, yOffset: 1.6, biome: 'Prompt Meadow', note: 'Beginning-of-Sequence: the golden stone ring through which every thought tumbles into LLM Land.' },
