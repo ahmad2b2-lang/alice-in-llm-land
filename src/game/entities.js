@@ -281,8 +281,8 @@ export function buildAllNPCs(scene, getTerrainHeight) {
 
     npcs.push({
       id: 'rabbit',
-      name: 'The White Rabbit',
-      label: 'Speak with The White Rabbit',
+      name: 'White Rabbit',
+      label: 'Talk',
       x,
       y,
       z,
@@ -316,8 +316,8 @@ export function buildAllNPCs(scene, getTerrainHeight) {
 
     npcs.push({
       id: 'hatter',
-      name: 'The Mad Hatter',
-      label: 'Speak with The Mad Hatter',
+      name: 'Mad Hatter',
+      label: 'Talk',
       x,
       y,
       z,
@@ -354,8 +354,8 @@ export function buildAllNPCs(scene, getTerrainHeight) {
 
     npcs.push({
       id: 'cheshire',
-      name: 'The Cheshire Classifier',
-      label: 'Speak with The Cheshire Classifier',
+      name: 'Cheshire Cat',
+      label: 'Talk',
       x,
       y,
       z,
@@ -403,8 +403,8 @@ export function buildAllNPCs(scene, getTerrainHeight) {
 
     npcs.push({
       id: 'caterpillar',
-      name: 'The Hookah Caterpillar',
-      label: 'Speak with The Hookah Caterpillar',
+      name: 'Caterpillar',
+      label: 'Talk',
       x,
       y,
       z,
@@ -441,8 +441,8 @@ export function buildAllNPCs(scene, getTerrainHeight) {
 
     npcs.push({
       id: 'tweedles',
-      name: 'Tweedle-Encode & Tweedle-Decode',
-      label: 'Speak with Tweedle-Encode & Decode',
+      name: 'Tweedle Twins',
+      label: 'Talk',
       x,
       y,
       z,
@@ -488,8 +488,8 @@ export function buildAllNPCs(scene, getTerrainHeight) {
 
     npcs.push({
       id: 'queen',
-      name: 'The Queen of Weights',
-      label: 'Confront Her Majesty, The Queen of Weights',
+      name: 'Queen of Weights',
+      label: 'Challenge',
       x,
       y,
       z,

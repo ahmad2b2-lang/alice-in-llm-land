@@ -9,9 +9,8 @@ import {
 
 export class StorybookUI {
   constructor(callbacks) {
-    this.cb = callbacks; // { onStart, onDialogueAction, onCycleTemp, onAbility, onToggleAudio, onInteractClick, onToggleCharm, onReplay }
+    this.cb = callbacks;
 
-    // Cache DOM elements
     this.el = {
       titleScreen: document.getElementById('title-screen'),
       btnStart: document.getElementById('btn-start-game'),
@@ -24,44 +23,34 @@ export class StorybookUI {
       level: document.getElementById('hud-level'),
       xpFill: document.getElementById('hud-xp-fill'),
       hpFill: document.getElementById('hud-hp-fill'),
-      hpText: document.getElementById('hud-hp-text'),
       mpFill: document.getElementById('hud-mp-fill'),
-      mpText: document.getElementById('hud-mp-text'),
 
       tempBtn: document.getElementById('btn-temp-cycle'),
       tempVal: document.getElementById('hud-temp-val'),
-      slotBoltSub: document.getElementById('slot-bolt-sub'),
       slotTempSub: document.getElementById('slot-temp-sub'),
 
       pipCoherence: document.getElementById('shard-pip-coherence'),
       pipMeaning: document.getElementById('shard-pip-meaning'),
       pipMemory: document.getElementById('shard-pip-memory'),
-      shardText: document.getElementById('hud-shard-text'),
       tokenText: document.getElementById('hud-token-text'),
 
       compassTape: document.getElementById('compass-tape'),
       biomeBanner: document.getElementById('biome-banner'),
-      biomeBannerKicker: document.getElementById('biome-banner-kicker'),
       biomeBannerTitle: document.getElementById('biome-banner-title'),
 
       minimapCanvas: document.getElementById('minimap-canvas'),
-      zoneName: document.getElementById('hud-zone-name'),
       questTitle: document.getElementById('hud-quest-title'),
-      questStep: document.getElementById('hud-quest-step'),
       questDist: document.getElementById('hud-quest-dist'),
 
       btnJournal: document.getElementById('btn-open-journal'),
       btnAudio: document.getElementById('btn-toggle-audio'),
       audioLabel: document.getElementById('audio-btn-label'),
       btnTouchToggle: document.getElementById('btn-toggle-touch'),
-      touchToggleLabel: document.getElementById('touch-btn-label'),
       btnHelp: document.getElementById('btn-open-help'),
 
       bossHud: document.getElementById('boss-hud'),
-      bossName: document.getElementById('boss-name'),
       bossPhase: document.getElementById('boss-phase'),
       bossHpFill: document.getElementById('boss-hp-fill'),
-      bossHint: document.getElementById('boss-hint'),
 
       interactPrompt: document.getElementById('interact-prompt'),
       interactPromptKey: document.getElementById('interact-prompt-key'),
@@ -82,7 +71,6 @@ export class StorybookUI {
       dialogueBox: document.querySelector('.dialogue-box'),
       dialoguePortrait: document.getElementById('dialogue-portrait'),
       dialogueSpeaker: document.getElementById('dialogue-speaker-name'),
-      dialogueRole: document.getElementById('dialogue-speaker-role'),
       dialogueText: document.getElementById('dialogue-text'),
       dialogueChoices: document.getElementById('dialogue-choices'),
 
@@ -107,7 +95,6 @@ export class StorybookUI {
     this.bannerTimer = null;
     this.fxTimer = null;
 
-    // Dialogue state
     this.dialogueOpen = false;
     this.currentTree = null;
     this.currentNode = null;
@@ -133,9 +120,6 @@ export class StorybookUI {
     if (this.el.interactPromptKey) {
       this.el.interactPromptKey.textContent = this.touchMode ? 'Tap' : 'E';
     }
-    if (this.el.touchToggleLabel) {
-      this.el.touchToggleLabel.textContent = this.touchMode ? 'Touch On' : 'Touch';
-    }
   }
 
   isModalBlocking() {
@@ -159,7 +143,7 @@ export class StorybookUI {
 
     this.el.btnAudio.addEventListener('click', () => {
       const muted = this.cb.onToggleAudio();
-      this.el.audioLabel.textContent = muted ? 'Muted' : 'Sound On';
+      this.el.audioLabel.textContent = muted ? '🔇' : '🔊';
     });
 
     if (this.el.btnTouchToggle) {
@@ -177,7 +161,6 @@ export class StorybookUI {
     document.getElementById('slot-heal').addEventListener('click', () => this.cb.onAbility('heal'));
     document.getElementById('slot-pulse').addEventListener('click', () => this.cb.onAbility('pulse'));
 
-    // Tap anywhere on dialogue box to finish typewriter smoothly
     if (this.el.dialogueBox) {
       this.el.dialogueBox.addEventListener('click', (e) => {
         if (!e.target.closest('button') && !this.typingDone) {
@@ -186,7 +169,6 @@ export class StorybookUI {
       });
     }
 
-    // Journal tab switching
     document.querySelectorAll('.journal-tab').forEach((btn) => {
       btn.addEventListener('click', () => {
         this.activeTab = btn.dataset.tab;
@@ -221,7 +203,6 @@ export class StorybookUI {
     this.currentTree = tree;
     this.el.dialoguePortrait.innerHTML = tree.portrait;
     this.el.dialogueSpeaker.textContent = tree.speaker;
-    this.el.dialogueRole.textContent = tree.role;
     this.el.dialogueOverlay.classList.remove('hidden');
     this._showNode('start', sound);
   }
@@ -242,7 +223,6 @@ export class StorybookUI {
       this.typewriterTimer = null;
     }
 
-    // Format bold **text** cleanly
     this.fullLineText = node.text;
     this.typingDone = false;
     this.el.dialogueText.textContent = '';
@@ -251,16 +231,16 @@ export class StorybookUI {
     let charIdx = 0;
     const plain = node.text.replace(/\*\*/g, '');
     this.typewriterTimer = window.setInterval(() => {
-      charIdx += 6;
+      charIdx += 10;
       if (charIdx >= plain.length) {
         this._finishTypingNow();
       } else {
         this.el.dialogueText.textContent = plain.slice(0, charIdx);
-        if (sound && charIdx % 18 === 0) {
+        if (sound && charIdx % 20 === 0) {
           sound.playDialogueBlip(this.currentTree.pitch || 460);
         }
       }
-    }, 16);
+    }, 12);
   }
 
   _finishTypingNow() {
@@ -270,7 +250,6 @@ export class StorybookUI {
     }
     if (!this.currentNode) return;
     this.typingDone = true;
-    // Render bold spans safely via DOM escaping
     const escaped = this.fullLineText
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
@@ -286,8 +265,12 @@ export class StorybookUI {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'dialogue-choice-btn';
-      btn.innerHTML = `<kbd>${idx + 1}</kbd><span></span>`;
-      btn.querySelector('span').textContent = choice.label;
+      if (this.touchMode) {
+        btn.textContent = choice.label;
+      } else {
+        btn.innerHTML = `<kbd>${idx + 1}</kbd><span></span>`;
+        btn.querySelector('span').textContent = choice.label;
+      }
       btn.addEventListener('click', () => this.selectDialogueChoice(idx));
       this.el.dialogueChoices.appendChild(btn);
     });
@@ -346,7 +329,6 @@ export class StorybookUI {
     if (!state) return;
     this.el.codexCount.textContent = `${state.collectedTokens.size}/${LORE_TOKENS.length}`;
 
-    // Quests tab
     const statuses = {
       'q-rabbit': state.flags.metRabbit ? 'done' : 'active',
       'q-tea': state.shards.coherence ? 'done' : state.flags.teaStarted ? 'active' : 'open',
@@ -355,10 +337,10 @@ export class StorybookUI {
       'q-queen': state.queenDefeated ? 'done' : state.shardsCount >= 3 ? 'active' : 'open',
     };
     const progressNotes = {
-      'q-tea': `Sugar Cubes gathered: ${state.teaCubesCollected}/3`,
-      'q-forest': `Cosine Anchors cleansed: ${state.forestAnchorsPurged}/3`,
-      'q-canyon': `Q-K-V Obelisks lit: ${state.canyonObelisksLit}/3`,
-      'q-queen': `System Prompt Shards held: ${state.shardsCount}/3`,
+      'q-tea': `${state.teaCubesCollected}/3 Cubes`,
+      'q-forest': `${state.forestAnchorsPurged}/3 Anchors`,
+      'q-canyon': `${state.canyonObelisksLit}/3 Obelisks`,
+      'q-queen': `${state.shardsCount}/3 Shards`,
     };
 
     this.el.tabQuests.innerHTML = '';
@@ -367,20 +349,17 @@ export class StorybookUI {
       const div = document.createElement('div');
       div.className = `journal-entry ${st === 'done' ? 'completed' : ''}`;
       const badgeLabel =
-        st === 'done' ? 'Completed' : st === 'active' ? 'In Progress' : q.biome;
+        st === 'done' ? '✓' : progressNotes[q.id] || q.biome;
       div.innerHTML = `
         <div class="journal-entry-head">
           <span class="journal-entry-title">${q.title}</span>
           <span class="status-pill ${st === 'done' ? 'done' : ''}">${badgeLabel}</span>
         </div>
-        <p class="journal-entry-desc">${q.description}${
-          progressNotes[q.id] && st !== 'done' ? `<br/><strong>${progressNotes[q.id]}</strong>` : ''
-        }</p>
+        <p class="journal-entry-desc">${q.description}</p>
       `;
       this.el.tabQuests.appendChild(div);
     }
 
-    // Lore Codex tab
     const grid = document.createElement('div');
     grid.className = 'codex-grid';
     for (const tok of LORE_TOKENS) {
@@ -388,17 +367,14 @@ export class StorybookUI {
       const card = document.createElement('div');
       card.className = `codex-card ${found ? '' : 'locked'}`;
       card.innerHTML = `
-        <div class="codex-token-name">${found ? tok.token : '??? (Undiscovered)'}</div>
-        <div class="codex-note">${
-          found ? tok.note : `Hidden somewhere in ${tok.biome}.`
-        }</div>
+        <div class="codex-token-name">${found ? tok.token : '???'}</div>
+        <div class="codex-note">${found ? tok.note : tok.biome}</div>
       `;
       grid.appendChild(card);
     }
     this.el.tabCodex.innerHTML = '';
     this.el.tabCodex.appendChild(grid);
 
-    // Charms tab
     this.el.tabCharms.innerHTML = '';
     for (const ch of CHARMS) {
       const unlocked = state.unlockedCharms.has(ch.id);
@@ -408,17 +384,16 @@ export class StorybookUI {
       row.innerHTML = `
         <div>
           <div class="journal-entry-title">${ch.name}</div>
-          <p class="journal-entry-desc">${ch.effect}</p>
-          <p class="journal-entry-desc" style="opacity:0.75;font-size:11.5px;">Source: ${ch.unlockedBy}</p>
+          <p class="journal-entry-desc">${unlocked ? ch.effect : `🔒 ${ch.unlockedBy}`}</p>
         </div>
       `;
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = equipped ? 'btn-primary' : 'btn-secondary';
-      btn.style.padding = '7px 14px';
-      btn.style.fontSize = '12.5px';
+      btn.style.padding = '6px 12px';
+      btn.style.fontSize = '12px';
       btn.disabled = !unlocked;
-      btn.textContent = !unlocked ? 'Locked' : equipped ? 'Equipped' : 'Equip';
+      btn.textContent = !unlocked ? '🔒' : equipped ? 'On' : 'Equip';
       if (unlocked) {
         btn.addEventListener('click', () => {
           this.cb.onToggleCharm(ch.id);
@@ -443,9 +418,9 @@ export class StorybookUI {
   openVictory(state) {
     this.victoryOpen = true;
     this.el.victoryStats.innerHTML = `
-      <div class="victory-stat"><strong>Lv ${state.level}</strong><span>Context Level</span></div>
-      <div class="victory-stat"><strong>${state.collectedTokens.size}/${LORE_TOKENS.length}</strong><span>Lore Tokens</span></div>
-      <div class="victory-stat"><strong>${state.foesAligned}</strong><span>Foes Aligned</span></div>
+      <div class="victory-stat"><strong>${state.level}</strong><span>Level</span></div>
+      <div class="victory-stat"><strong>${state.collectedTokens.size}/${LORE_TOKENS.length}</strong><span>Tokens</span></div>
+      <div class="victory-stat"><strong>${state.foesAligned}</strong><span>Aligned</span></div>
     `;
     this.el.victoryOverlay.classList.remove('hidden');
   }
@@ -454,23 +429,20 @@ export class StorybookUI {
   // HUD UPDATES & FEEDBACK
   // ==========================
   updateVitals(state) {
-    this.el.level.textContent = `Lv ${state.level}`;
+    this.el.level.textContent = String(state.level);
     const xpPct = Math.min(100, (state.xp / state.xpToNext) * 100);
     this.el.xpFill.style.width = `${xpPct.toFixed(1)}%`;
 
     const hpPct = Math.max(0, Math.min(100, (state.hp / state.maxHp) * 100));
     this.el.hpFill.style.width = `${hpPct.toFixed(1)}%`;
-    this.el.hpText.textContent = `${Math.ceil(state.hp)}/${state.maxHp}`;
 
     const mpPct = Math.max(0, Math.min(100, (state.mp / state.maxMp) * 100));
     this.el.mpFill.style.width = `${mpPct.toFixed(1)}%`;
-    this.el.mpText.textContent = `${Math.floor(state.mp)}/${state.maxMp}`;
 
     const mode = TEMPERATURE_MODES[state.tempIndex];
-    this.el.tempBtn.className = `temp-badge ${mode.badgeClass}`;
+    this.el.tempBtn.className = `temp-orb ${mode.badgeClass}`;
     this.el.tempVal.textContent = mode.value;
-    this.el.slotBoltSub.textContent = mode.id[0].toUpperCase() + mode.id.slice(1);
-    this.el.slotTempSub.textContent = `T = ${mode.value}`;
+    this.el.slotTempSub.textContent = mode.value;
     if (this.el.touchTempBtn) {
       this.el.touchTempBtn.className = `touch-btn touch-btn-sm touch-btn-temp ${mode.badgeClass}`;
       this.el.touchTempSub.textContent = mode.value;
@@ -479,8 +451,7 @@ export class StorybookUI {
     this.el.pipCoherence.classList.toggle('collected', state.shards.coherence);
     this.el.pipMeaning.classList.toggle('collected', state.shards.meaning);
     this.el.pipMemory.classList.toggle('collected', state.shards.memory);
-    this.el.shardText.textContent = `${state.shardsCount}/3 Shards`;
-    this.el.tokenText.textContent = `${state.collectedTokens.size}/${LORE_TOKENS.length}`;
+    this.el.tokenText.textContent = String(state.collectedTokens.size);
   }
 
   updateCooldowns(cdDashRatio, cdHealRatio, cdPulseRatio) {
@@ -498,7 +469,6 @@ export class StorybookUI {
   updateObjective(obj, playerX, playerZ) {
     if (!obj) return;
     this.el.questTitle.textContent = obj.title;
-    this.el.questStep.textContent = obj.step;
     const d = Math.round(Math.hypot(obj.x - playerX, obj.z - playerZ));
     this.el.questDist.textContent = `${d}m`;
   }
@@ -513,14 +483,12 @@ export class StorybookUI {
   }
 
   showBiomeBanner(biome) {
-    this.el.zoneName.textContent = biome.name;
-    this.el.biomeBannerKicker.textContent = biome.kicker;
     this.el.biomeBannerTitle.textContent = biome.name;
     this.el.biomeBanner.classList.remove('hidden');
     if (this.bannerTimer) clearTimeout(this.bannerTimer);
     this.bannerTimer = window.setTimeout(() => {
       this.el.biomeBanner.classList.add('hidden');
-    }, 3200);
+    }, 1800);
   }
 
   updateBossHud(boss) {
@@ -531,19 +499,7 @@ export class StorybookUI {
     this.el.bossHud.classList.remove('hidden');
     const pct = Math.max(0, Math.min(100, (boss.hp / boss.maxHp) * 100));
     this.el.bossHpFill.style.width = `${pct.toFixed(1)}%`;
-    if (boss.phase === 1) {
-      this.el.bossPhase.textContent = 'Phase I · Gradient Decree';
-      this.el.bossHint.textContent = 'Jump over expanding Crimson Loss Waves and fire Ground-Truth Bolts!';
-    } else if (boss.phase === 2) {
-      this.el.bossPhase.textContent = 'Phase II · Mode Collapse Shield';
-      this.el.bossHint.textContent =
-        boss.crystalsRemaining > 0
-          ? `Destroy the ${boss.crystalsRemaining} orbiting Bias Crystals to shatter the Queen's Shield!`
-          : 'Shield shattered! Unleash everything on the Queen of Weights!';
-    } else {
-      this.el.bossPhase.textContent = 'Phase III · Overfit Finale';
-      this.el.bossHint.textContent = 'Dodge crimson volleys and bring the Queen into Alignment!';
-    }
+    this.el.bossPhase.textContent = boss.phase === 1 ? 'I' : boss.phase === 2 ? 'II' : 'III';
   }
 
   flashScreen(type) {
@@ -555,18 +511,20 @@ export class StorybookUI {
     }, 260);
   }
 
-  addToast(title, message) {
+  addToast(text) {
+    if (!text) return;
+    while (this.el.toastStack.children.length >= 2) {
+      this.el.toastStack.firstElementChild.remove();
+    }
     const item = document.createElement('div');
     item.className = 'toast-item';
-    item.innerHTML = `<strong></strong><span></span>`;
-    item.querySelector('strong').textContent = title;
-    item.querySelector('span').textContent = message;
+    item.textContent = text;
     this.el.toastStack.appendChild(item);
     window.setTimeout(() => {
       item.style.opacity = '0';
-      item.style.transition = 'opacity 0.35s ease';
-      window.setTimeout(() => item.remove(), 360);
-    }, 4000);
+      item.style.transition = 'opacity 0.28s ease';
+      window.setTimeout(() => item.remove(), 300);
+    }, 1900);
   }
 
   spawnFloatingText(screenX, screenY, text, kind = 'dmg') {
@@ -576,13 +534,12 @@ export class StorybookUI {
     pop.style.left = `${screenX}px`;
     pop.style.top = `${screenY}px`;
     this.el.floatLayer.appendChild(pop);
-    window.setTimeout(() => pop.remove(), 1080);
+    window.setTimeout(() => pop.remove(), 980);
   }
 
-  // Compass strip (yaw = camera look direction in radians where 0 = -Z North)
   updateCompass(lookYawRad, playerX, playerZ, objective) {
     const tape = this.el.compassTape;
-    const width = tape.clientWidth || 256;
+    const width = tape.clientWidth || 204;
     const marks = [
       { label: 'N', angle: 0, cls: 'cardinal' },
       { label: 'NE', angle: Math.PI * 0.25, cls: '' },
@@ -594,7 +551,6 @@ export class StorybookUI {
       { label: 'NW', angle: -Math.PI * 0.25, cls: '' },
     ];
     if (objective) {
-      // Angle where 0 = North (-Z), +PI/2 = East (+X)
       const objAngle = Math.atan2(objective.x - playerX, -(objective.z - playerZ));
       marks.push({ label: '◆', angle: objAngle, cls: 'objective' });
     }
@@ -612,27 +568,23 @@ export class StorybookUI {
     tape.innerHTML = html;
   }
 
-  // Storybook Painted Minimap
   drawMinimap(playerX, playerZ, playerHeading, npcs, enemies, objective, interactables) {
     const ctx = this.minimapCtx;
     const w = this.el.minimapCanvas.width;
     const h = this.el.minimapCanvas.height;
-    const scale = w / 192; // covers -96..96
+    const scale = w / 192;
     const toMap = (wx, wz) => [w / 2 + wx * scale, h / 2 + wz * scale];
 
     ctx.clearRect(0, 0, w, h);
 
-    // Parchment sky base
     ctx.fillStyle = '#ddebe8';
     ctx.fillRect(0, 0, w, h);
 
-    // Island circle
     ctx.fillStyle = '#8cc284';
     ctx.beginPath();
     ctx.arc(w / 2, h / 2, 86 * scale, 0, Math.PI * 2);
     ctx.fill();
 
-    // Biome regions
     const regions = [
       [BIOMES.teaGarden, 22],
       [BIOMES.embeddingForest, 25],
@@ -647,7 +599,6 @@ export class StorybookUI {
       ctx.fill();
     }
 
-    // Cardinal paths
     ctx.strokeStyle = 'rgba(244, 232, 204, 0.85)';
     ctx.lineWidth = 4;
     ctx.beginPath();
@@ -657,7 +608,6 @@ export class StorybookUI {
     ctx.lineTo(w / 2 + 54 * scale, h / 2);
     ctx.stroke();
 
-    // Active Lore Tokens (tiny gold dots)
     ctx.fillStyle = '#d49422';
     for (const it of interactables) {
       if (it.active && it.type === 'loreToken') {
@@ -666,7 +616,6 @@ export class StorybookUI {
       }
     }
 
-    // Live enemies (small crimson dots)
     ctx.fillStyle = '#bf302c';
     for (const e of enemies) {
       if (!e.alive) continue;
@@ -676,7 +625,6 @@ export class StorybookUI {
       ctx.fill();
     }
 
-    // NPCs (ivory dots with dark rim)
     for (const n of npcs) {
       const [nx, nz] = toMap(n.x, n.z);
       ctx.fillStyle = '#fffaf0';
@@ -688,7 +636,6 @@ export class StorybookUI {
       ctx.stroke();
     }
 
-    // Pulsing Objective Diamond
     if (objective) {
       const [ox, oz] = toMap(objective.x, objective.z);
       const pulse = 5.5 + Math.sin(performance.now() * 0.006) * 2;
@@ -703,7 +650,6 @@ export class StorybookUI {
       ctx.fill();
     }
 
-    // Alice player arrow
     const [px, pz] = toMap(playerX, playerZ);
     ctx.save();
     ctx.translate(px, pz);

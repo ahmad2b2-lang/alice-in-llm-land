@@ -187,12 +187,6 @@ export class AliceGameEngine {
     this.sound.unlock();
     this.sound.playShrineActivate();
     this.ui.showBiomeBanner(BIOMES.meadow);
-    this.ui.addToast(
-      'Welcome to LLM Land!',
-      this.ui.touchMode
-        ? 'Steer with the thumbstick, swipe the screen to look around, and tap Speak near the White Rabbit!'
-        : 'Speak with the White Rabbit [E] right ahead near the Token Well.'
-    );
   }
 
   _bindInputs() {
@@ -246,7 +240,7 @@ export class AliceGameEngine {
       }
       if (code === 'KeyN') {
         const muted = this.sound.toggleMute();
-        document.getElementById('audio-btn-label').textContent = muted ? 'Muted' : 'Sound On';
+        document.getElementById('audio-btn-label').textContent = muted ? '🔇' : '🔊';
         return;
       }
 
@@ -588,7 +582,7 @@ export class AliceGameEngine {
     this.state.unlockedCharms.add(id);
     this.state.equippedCharms.add(id);
     this.recalcMaxStats();
-    this.ui.addToast('Wonderland Charm Earned!', `${name} equipped automatically.`);
+    this.ui.addToast(`✦ ${name}`);
   }
 
   toggleCharm(id) {
@@ -622,7 +616,7 @@ export class AliceGameEngine {
         24,
         6
       );
-      this.ui.addToast(`Context Level ${this.state.level}!`, 'Max Coherence, Attention & Bolt Power increased!');
+      this.ui.addToast(`★ Level ${this.state.level}!`);
     }
     this.ui.updateVitals(this.state);
   }
@@ -642,7 +636,7 @@ export class AliceGameEngine {
       3.5
     );
     this.ui.updateVitals(this.state);
-    this.ui.addToast(`Temperature: ${mode.label}`, mode.desc);
+    this.ui.addToast(mode.label);
   }
 
   tryJump() {
@@ -694,7 +688,7 @@ export class AliceGameEngine {
       this.ui.flashScreen('heal');
       this.spawnWorldText(
         new THREE.Vector3(this.player.x, this.player.y + 2.4, this.player.z),
-        `+${healAmt} Coherence`,
+        `+${healAmt}`,
         'heal'
       );
       this.spawnParticles(
@@ -838,17 +832,14 @@ export class AliceGameEngine {
       this.ui.flashScreen('heal');
       this.spawnParticles(new THREE.Vector3(it.x, it.y + 0.5, it.z), 0x52c79a, 24, 5);
       this.ui.updateVitals(this.state);
-      this.ui.addToast('Elixir Restored!', 'Coherence and Attention are completely full.');
+      this.ui.addToast('Restored!');
     } else if (it.type === 'teaKettle') {
       if (this.state.shards.coherence) {
-        this.ui.addToast('Kettle Balanced', 'The Tea Kettle is purring calmly at Temperature 0.7.');
+        this.ui.addToast('Kettle at T=0.7');
       } else if (this.state.teaCubesCollected >= 3) {
         this.handleDialogueAction('completeTeaQuest');
       } else {
-        this.ui.addToast(
-          'Kettle Too Hot (T = 2.5)!',
-          `Gather all 3 Calibration Sugar Cubes on the Tea Garden saucers (${this.state.teaCubesCollected}/3).`
-        );
+        this.ui.addToast(`Need Cubes (${this.state.teaCubesCollected}/3)`);
       }
     } else if (it.type === 'cosineAnchor' && !it.purged) {
       it.purged = true;
@@ -859,12 +850,7 @@ export class AliceGameEngine {
       this.sound.playShrineActivate();
       this.spawnParticles(new THREE.Vector3(it.x, it.y, it.z), 0x63e6cf, 28, 6);
       this.grantXP(65, new THREE.Vector3(it.x, it.y + 1.2, it.z));
-      this.ui.addToast(
-        `Cosine Anchor Restored (${this.state.forestAnchorsPurged}/3)`,
-        this.state.forestAnchorsPurged >= 3
-          ? 'All 3 Anchors shine true! Climb the colossal crimson mushroom to speak with the Hookah Caterpillar.'
-          : 'Vector alignment improving across the Embedding Forest.'
-      );
+      this.ui.addToast(`Anchor ${this.state.forestAnchorsPurged}/3`);
     } else if (it.type === 'qkvObelisk' && !it.lit) {
       it.lit = true;
       it.active = false;
@@ -876,12 +862,7 @@ export class AliceGameEngine {
       this.sound.playShrineActivate();
       this.spawnParticles(new THREE.Vector3(it.x, it.y + 2, it.z), 0xf7cf5c, 28, 6);
       this.grantXP(70, new THREE.Vector3(it.x, it.y + 2, it.z));
-      this.ui.addToast(
-        `Attention Obelisk Lit (${this.state.canyonObelisksLit}/3)`,
-        this.state.canyonObelisksLit >= 3
-          ? 'Query, Key, and Value are united! Return to Tweedle-Encode & Decode at the Canyon Gate.'
-          : 'A golden beam of attention locks onto the Canyon Spire!'
-      );
+      this.ui.addToast(`Obelisk ${this.state.canyonObelisksLit}/3`);
     }
   }
 
@@ -889,7 +870,7 @@ export class AliceGameEngine {
     if (action === 'completeRabbitIntro') {
       if (!this.state.flags.metRabbit) {
         this.state.flags.metRabbit = true;
-        this.unlockCharm('charm-rabbit', "Latency Hare's Pocket Watch");
+        this.unlockCharm('charm-rabbit', 'Latency Watch');
         this.grantXP(45, new THREE.Vector3(this.player.x, this.player.y + 2.2, this.player.z));
       }
     } else if (action === 'fullRestore') {
@@ -909,9 +890,9 @@ export class AliceGameEngine {
           kettle.steamMat.emissive.setHex(0x2d8a78);
         }
         this.sound.playQuestComplete();
-        this.unlockCharm('charm-hatter', "Mad Sampler's Brass Spoon");
+        this.unlockCharm('charm-hatter', 'Brass Spoon');
         this.grantXP(140, new THREE.Vector3(this.player.x, this.player.y + 2.4, this.player.z));
-        this.ui.addToast('Shard of Coherence Obtained!', '1 of 3 System Prompt Shards restored.');
+        this.ui.addToast('✦ Shard of Coherence');
         this.ui.updateVitals(this.state);
       }
     } else if (action === 'startForestQuest') {
@@ -920,9 +901,9 @@ export class AliceGameEngine {
       if (!this.state.shards.meaning) {
         this.state.shards.meaning = true;
         this.sound.playQuestComplete();
-        this.unlockCharm('charm-cheshire', "Cheshire's Cosine Compass");
+        this.unlockCharm('charm-cheshire', 'Cosine Compass');
         this.grantXP(160, new THREE.Vector3(this.player.x, this.player.y + 2.4, this.player.z));
-        this.ui.addToast('Shard of Meaning Obtained!', 'The Embedding Forest constellations sing in harmony!');
+        this.ui.addToast('✦ Shard of Meaning');
         this.ui.updateVitals(this.state);
       }
     } else if (action === 'startCanyonQuest') {
@@ -931,9 +912,9 @@ export class AliceGameEngine {
       if (!this.state.shards.memory) {
         this.state.shards.memory = true;
         this.sound.playQuestComplete();
-        this.unlockCharm('charm-tweedle', 'Tweedle KV-Cache Brooch');
+        this.unlockCharm('charm-tweedle', 'KV-Cache Brooch');
         this.grantXP(160, new THREE.Vector3(this.player.x, this.player.y + 2.4, this.player.z));
-        this.ui.addToast('Shard of Memory Obtained!', 'Context Canyon remembers every footstep!');
+        this.ui.addToast('✦ Shard of Memory');
         this.ui.updateVitals(this.state);
       }
     } else if (action === 'startQueenBoss') {
@@ -958,7 +939,7 @@ export class AliceGameEngine {
     this._clearBossCrystals();
     this.sound.playBossPhase();
     this.ui.updateBossHud(this.boss);
-    this.ui.addToast('Boss Battle Begun!', 'Rebalance Her Majesty, The Queen of Weights!');
+    this.ui.addToast('♛ Boss Battle!');
   }
 
   _clearBossCrystals() {
@@ -1021,21 +1002,21 @@ export class AliceGameEngine {
     const actual = this.boss.shielded ? Math.max(3, Math.round(amount * 0.22)) : amount;
     this.boss.hp = Math.max(0, this.boss.hp - actual);
     this.sound.playHit();
-    this.spawnWorldText(worldPos, `${actual}${this.boss.shielded ? ' (Shielded)' : ''}`, 'dmg');
+    this.spawnWorldText(worldPos, `${actual}${this.boss.shielded ? ' 🛡' : ''}`, 'dmg');
 
     const ratio = this.boss.hp / this.boss.maxHp;
     if (this.boss.phase === 1 && ratio <= 0.66) {
       this.boss.phase = 2;
       this._spawnBiasCrystals();
       this.sound.playBossPhase();
-      this.ui.addToast('Phase II: Mode Collapse!', 'Shatter the 3 orbiting Bias Crystals!');
+      this.ui.addToast('Phase II · Break Crystals!');
     } else if (this.boss.phase === 2 && ratio <= 0.33) {
       this.boss.phase = 3;
       this.boss.shielded = false;
       this.boss.npc.shieldBubble.visible = false;
       this._clearBossCrystals();
       this.sound.playBossPhase();
-      this.ui.addToast('Phase III: Overfit Finale!', 'Hold steady and finish the Alignment!');
+      this.ui.addToast('Phase III · Finale!');
     }
 
     if (this.boss.hp <= 0) {
@@ -1186,92 +1167,41 @@ export class AliceGameEngine {
   getCurrentObjective() {
     if (!this.state.flags.metRabbit) {
       const r = this.npcs.find((n) => n.id === 'rabbit');
-      return {
-        title: 'Follow the Latency Hare',
-        step: 'Speak with the White Rabbit near the Token Well.',
-        x: r.x,
-        z: r.z,
-      };
+      return { title: 'White Rabbit', x: r.x, z: r.z };
     }
     if (!this.state.shards.coherence) {
       const cube = this.world.interactables.find((i) => i.type === 'sugarCube' && i.active);
       if (cube) {
-        return {
-          title: 'The Perpetual Tea Party (East)',
-          step: `Collect Calibration Sugar Cubes (${this.state.teaCubesCollected}/3) in the Tea Garden.`,
-          x: cube.x,
-          z: cube.z,
-        };
+        return { title: `Cubes ${this.state.teaCubesCollected}/3`, x: cube.x, z: cube.z };
       }
       const h = this.npcs.find((n) => n.id === 'hatter');
-      return {
-        title: 'The Perpetual Tea Party (East)',
-        step: 'Return to the Mad Hatter or touch the Brass Tea Kettle!',
-        x: h.x,
-        z: h.z,
-      };
+      return { title: 'Mad Hatter', x: h.x, z: h.z };
     }
     if (!this.state.shards.meaning) {
       const anchor = this.world.interactables.find((i) => i.type === 'cosineAnchor' && i.active);
       if (anchor) {
-        return {
-          title: 'Cosine Constellations (South)',
-          step: `Purge Corrupted Cosine Anchors (${this.state.forestAnchorsPurged}/3) in the Embedding Forest.`,
-          x: anchor.x,
-          z: anchor.z,
-        };
+        return { title: `Anchors ${this.state.forestAnchorsPurged}/3`, x: anchor.x, z: anchor.z };
       }
       const cat = this.npcs.find((n) => n.id === 'caterpillar');
-      return {
-        title: 'Cosine Constellations (South)',
-        step: 'Climb the giant crimson mushroom & answer the Hookah Caterpillar.',
-        x: cat.x,
-        z: cat.z,
-      };
+      return { title: 'Caterpillar', x: cat.x, z: cat.z };
     }
     if (!this.state.shards.memory) {
       const ob = this.world.interactables.find((i) => i.type === 'qkvObelisk' && i.active);
       if (ob) {
-        return {
-          title: 'Bridges of Forgotten Context (West)',
-          step: `Light the 3 Q-K-V Obelisks (${this.state.canyonObelisksLit}/3) in Context Canyon.`,
-          x: ob.x,
-          z: ob.z,
-        };
+        return { title: `Obelisks ${this.state.canyonObelisksLit}/3`, x: ob.x, z: ob.z };
       }
       const tw = this.npcs.find((n) => n.id === 'tweedles');
-      return {
-        title: 'Bridges of Forgotten Context (West)',
-        step: 'Return to Tweedle-Encode & Decode at the Canyon Gate.',
-        x: tw.x,
-        z: tw.z,
-      };
+      return { title: 'Tweedle Twins', x: tw.x, z: tw.z };
     }
     if (!this.state.queenDefeated) {
       const q = this.npcs.find((n) => n.id === 'queen');
-      return {
-        title: 'Court of the Queen of Weights (North)',
-        step: 'March North to the Crimson Colosseum and rebalance Her Majesty!',
-        x: q.x,
-        z: q.z,
-      };
+      return { title: 'Queen of Weights', x: q.x, z: q.z };
     }
-    // Post-victory free exploration: point to any uncollected Lore Token!
     const tok = this.world.interactables.find((i) => i.type === 'loreToken' && i.active);
     if (tok) {
-      return {
-        title: 'LLM Land Harmonized!',
-        step: `Optional: Discover remaining Lore Tokens (${this.state.collectedTokens.size}/15).`,
-        x: tok.x,
-        z: tok.z,
-      };
+      return { title: `Tokens ${this.state.collectedTokens.size}/15`, x: tok.x, z: tok.z };
     }
-    return {
-      title: 'Grand Archivist of LLM Land',
-      step: 'All Shards restored & all 15 Lore Tokens collected!',
-      x: 0,
-      z: 0,
-    };
+    return { title: 'All Aligned ★', x: 0, z: 0 };
   }
 
   // ==========================
@@ -1337,7 +1267,7 @@ export class AliceGameEngine {
         this.ui.updateBossHud(this.boss);
       }
       this.ui.updateVitals(this.state);
-      this.ui.addToast('Tumbled Back to [BOS]!', 'Your Coherence has been restored at the Token Well.');
+      this.ui.addToast('Restored at [BOS]');
     }
   }
 
@@ -1584,25 +1514,20 @@ export class AliceGameEngine {
           this.state.collectedTokens.add(it.tokenData.id);
           this.sound.playTokenPickup();
           this.spawnParticles(new THREE.Vector3(it.x, it.y, it.z), 0xf7cf56, 20, 5);
-          this.spawnWorldText(new THREE.Vector3(it.x, it.y + 0.8, it.z), `Token: ${it.tokenData.token}`, 'token');
+          this.spawnWorldText(new THREE.Vector3(it.x, it.y + 0.8, it.z), `◈ ${it.tokenData.token}`, 'token');
           this.grantXP(35);
-          this.ui.addToast(`Lore Token: ${it.tokenData.token}`, it.tokenData.note);
+          this.ui.addToast(`◈ ${it.tokenData.token}`);
         } else if (it.type === 'sugarCube') {
           this.state.teaCubesCollected += 1;
           this.sound.playTokenPickup();
           this.spawnParticles(new THREE.Vector3(it.x, it.y, it.z), 0xfffae8, 22, 5);
           this.spawnWorldText(
             new THREE.Vector3(it.x, it.y + 0.8, it.z),
-            `Sugar Cube (${this.state.teaCubesCollected}/3)`,
+            `Cube ${this.state.teaCubesCollected}/3`,
             'token'
           );
           this.grantXP(55);
-          this.ui.addToast(
-            `Calibration Sugar Cube (${this.state.teaCubesCollected}/3)`,
-            this.state.teaCubesCollected >= 3
-              ? 'All 3 cubes found! Return to the Mad Hatter or touch the Brass Kettle.'
-              : 'Keep checking the Tea Garden saucers!'
-          );
+          this.ui.addToast(`Sugar Cube ${this.state.teaCubesCollected}/3`);
         }
         continue;
       }
@@ -1748,7 +1673,7 @@ export class AliceGameEngine {
                   this.boss.shielded = false;
                   this.boss.npc.shieldBubble.visible = false;
                   this.boss.stunTimer = 4.0;
-                  this.ui.addToast('Hallucination Shield Shattered!', 'The Queen is stunned — strike now!');
+                  this.ui.addToast('Shield Shattered!');
                 }
                 this.ui.updateBossHud(this.boss);
               }

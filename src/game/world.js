@@ -492,8 +492,8 @@ export function buildLLMWorld(scene, textures) {
     });
   }
 
-  placeElixirShrine('shrine-meadow', -9.5, 6.5, 'Drink "Coherence Elixir" (Full Restore)');
-  placeElixirShrine('shrine-north', 8.5, -36, 'Drink "Pre-Boss Chamomile" (Full Restore)');
+  placeElixirShrine('shrine-meadow', -9.5, 6.5, 'Drink');
+  placeElixirShrine('shrine-north', 8.5, -36, 'Drink');
 
   // Meadow perimeter storybook trees & flowers
   const meadowTrees = [
@@ -625,7 +625,7 @@ export function buildLLMWorld(scene, textures) {
     interactables.push({
       id: 'tea-kettle',
       type: 'teaKettle',
-      label: 'Adjust Temperature Kettle Valve',
+      label: 'Kettle',
       x: 62.2,
       y: teaY + 2.2,
       z: 2,
@@ -839,9 +839,9 @@ export function buildLLMWorld(scene, textures) {
 
     // 3 Corrupted Cosine Anchors to purge!
     const anchorCoords = [
-      { id: 'anchor-1', x: -18, z: 54, label: 'Purge Cosine Anchor α (King − Man + Woman)' },
-      { id: 'anchor-2', x: 19, z: 58, label: 'Purge Cosine Anchor β (Tea + Logic)' },
-      { id: 'anchor-3', x: -7, z: 82, label: 'Purge Cosine Anchor γ (Wonder + Truth)' },
+      { id: 'anchor-1', x: -18, z: 54, label: 'Purge α' },
+      { id: 'anchor-2', x: 19, z: 58, label: 'Purge β' },
+      { id: 'anchor-3', x: -7, z: 82, label: 'Purge γ' },
     ];
 
     for (const a of anchorCoords) {
@@ -995,9 +995,9 @@ export function buildLLMWorld(scene, textures) {
 
     // 3 Query-Key-Value Obelisks on the Sandstone Islets
     const obelisks = [
-      { id: 'obelisk-q', x: -50, z: -17, label: 'Light the QUERY (Q) Obelisk' },
-      { id: 'obelisk-k', x: -73, z: 1, label: 'Light the KEY (K) Obelisk' },
-      { id: 'obelisk-v', x: -52, z: 19, label: 'Light the VALUE (V) Obelisk' },
+      { id: 'obelisk-q', x: -50, z: -17, label: 'Light Q' },
+      { id: 'obelisk-k', x: -73, z: 1, label: 'Light K' },
+      { id: 'obelisk-v', x: -52, z: 19, label: 'Light V' },
     ];
     for (const ob of obelisks) {
       const oy = getTerrainHeight(ob.x, ob.z);
