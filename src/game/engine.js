@@ -937,7 +937,9 @@ export class AliceGameEngine {
     this.boss.npc.shieldBubble.visible = false;
     this.boss.npc.beacon.visible = false;
     this._clearBossCrystals();
-    this.sound.playBossPhase();
+    this.sound.unlock();
+    this.sound.playBossPhase(1);
+    this.sound.setBossMusic(true, 1);
     this.ui.updateBossHud(this.boss);
     this.ui.addToast('♛ Boss Battle!');
   }
@@ -1008,14 +1010,16 @@ export class AliceGameEngine {
     if (this.boss.phase === 1 && ratio <= 0.66) {
       this.boss.phase = 2;
       this._spawnBiasCrystals();
-      this.sound.playBossPhase();
+      this.sound.playBossPhase(2);
+      this.sound.setBossMusic(true, 2);
       this.ui.addToast('Phase II · Break Crystals!');
     } else if (this.boss.phase === 2 && ratio <= 0.33) {
       this.boss.phase = 3;
       this.boss.shielded = false;
       this.boss.npc.shieldBubble.visible = false;
       this._clearBossCrystals();
-      this.sound.playBossPhase();
+      this.sound.playBossPhase(3);
+      this.sound.setBossMusic(true, 3);
       this.ui.addToast('Phase III · Finale!');
     }
 
@@ -1048,7 +1052,8 @@ export class AliceGameEngine {
       return true;
     });
 
-    this.sound.playQuestComplete();
+    this.sound.setBossMusic(false);
+    this.sound.playBossVictory();
     this.grantXP(350, new THREE.Vector3(0, 5.5, -72));
     for (let i = 0; i < 4; i++) {
       this.spawnParticles(
@@ -1264,6 +1269,7 @@ export class AliceGameEngine {
         this.boss.npc.beacon.visible = true;
         this.boss.npc.shieldBubble.visible = false;
         this._clearBossCrystals();
+        this.sound.setBossMusic(false);
         this.ui.updateBossHud(this.boss);
       }
       this.ui.updateVitals(this.state);
@@ -1673,6 +1679,7 @@ export class AliceGameEngine {
                   this.boss.shielded = false;
                   this.boss.npc.shieldBubble.visible = false;
                   this.boss.stunTimer = 4.0;
+                  this.sound.playShieldBreak();
                   this.ui.addToast('Shield Shattered!');
                 }
                 this.ui.updateBossHud(this.boss);
